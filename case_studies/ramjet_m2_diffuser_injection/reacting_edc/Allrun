@@ -1,0 +1,46 @@
+#!/bin/sh
+# ramjet_m2_diffuser_injection Stage C-EDC: finite-rate combustion (EDC v2005 + Westbrook-Dryer one-step CH4, EulerImplicit),
+# NO zone limit, NO ignition kernel, NO heater.
+#   Start: the burning zone-limited infinitely-fast-chemistry field at T0 (../reacting_ifc/<T0>, instantaneous).
+#   This is the flame-holding test: the flame is already established; the question is whether finite-rate
+#   chemistry SUSTAINS it in the step recirculation zone (and whether anything ignites in the diffuser).
+#   Transport kept as in the IFC stage (Sct = Prt = 0.9) so the restart changes only the combustion model.
+#   Averages (fieldAverage) over AVG0 -> ENDC.
+cd "${0%/*}" || exit 1
+. /opt/openfoam13/etc/bashrc
+[ -n "$WM_PROJECT_DIR" ] || { echo "OpenFOAM not sourced"; exit 1; }
+set -e
+NP=${NP:-6}; T0=${T0:-40000}; ENDC=${ENDC:-60000}; AVG0=${AVG0:-54000}
+rm -rf processor* postProcessing VTK 0 constant system log.*
+find . -maxdepth 1 -type d -regex "./[0-9.e+-]+" -exec rm -rf {} +
+cp -r ../reacting/0 ../reacting/constant ../reacting/system .
+rm -rf constant/polyMesh
+mkdir $T0
+for f in ../reacting_ifc/$T0/*; do
+  case $(basename $f) in *Mean|*Prime2Mean|uniform) ;; *) cp -r $f $T0/ ;; esac; done
+cp -r ../reacting_ifc/$T0/uniform $T0/
+T_range=$(foamDictionary -entry internalField -value $T0/T | python3 -c "import sys; t=sys.stdin.read(); v=[float(a) for a in t[t.index('(')+1:t.rindex(')')].split()]; print(f'{min(v):.0f} - {max(v):.0f}')")
+echo "start state $T0: T range $T_range K" > log.startState
+cat > constant/combustionProperties <<EOD
+FoamFile { format ascii; class dictionary; object combustionProperties; }
+combustionModel EDC;
+EDCCoeffs { version v2005; }
+EOD
+foamDictionary -entry chemistry -set on constant/chemistryProperties > /dev/null
+foamDictionary -entry RAS/Sct -set 0.9 constant/thermophysicalTransport > /dev/null
+foamDictionary -entry PIMPLE/maxCo -set 0.2 system/fvSolution > /dev/null
+# second-order convection, set here (not inherited: re-running gen.py resets ../reacting/system to upwind)
+foamDictionary -entry "divSchemes/div(phi,U)" -set "Gauss limitedLinearV 1" system/fvSchemes > /dev/null
+for e in "div(phi,Yi_h)" "div(phi,K)" "div(phid,p)"; do
+    foamDictionary -entry "divSchemes/$e" -set "Gauss limitedLinear 1" system/fvSchemes > /dev/null; done
+foamDictionary -entry endTime -set $ENDC system/controlDict > /dev/null
+sed -i "s|^ *#includeFunc *MachNo *$|&\n    #includeFunc fieldAverage(U, p, T, Ma, CH4, O2, CO2, H2O, N2, prime2Mean=yes, startTime=$AVG0, restartOnRestart=yes)|" system/controlDict
+grep -q fieldAverage system/controlDict || { echo "fieldAverage not added"; exit 1; }
+blockMesh > log.blockMesh 2>&1
+checkMesh > log.checkMesh 2>&1
+grep -q "Mesh OK" log.checkMesh || { echo "checkMesh failed"; exit 1; }
+foamDictionary -entry numberOfSubdomains -set $NP system/decomposeParDict > /dev/null
+decomposePar -force -time $T0 > log.decomposePar 2>&1
+mpirun -np $NP foamRun -parallel > log.foamRun 2>&1
+reconstructPar -time $AVG0: > log.reconstructPar 2>&1
+foamToVTK -time $AVG0: -noFaceZones -noPointValues > log.foamToVTK 2>&1

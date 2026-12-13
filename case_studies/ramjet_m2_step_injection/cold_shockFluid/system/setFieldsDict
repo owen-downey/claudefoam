@@ -1,0 +1,29 @@
+FoamFile
+{
+    format ascii;
+    class dictionary;
+    object setFieldsDict;
+}
+
+// Start-up: subsonic 1-D state downstream of the isolator exit (initial terminal shock
+// at the diffuser entrance; it then moves to its equilibrium position). Upstream: freestream.
+defaultValues
+{
+    U   (694.4379 0 0);
+    p   101325.0;
+    T   300.0;
+}
+zones
+{
+    subsonic
+    {
+        type box;
+        box  (0.150399 -1 -1) (10 1 1);
+        values
+        {
+            U   (100.0 0 0);
+            p   480000.0;
+            T   530.0;
+        }
+    }
+}

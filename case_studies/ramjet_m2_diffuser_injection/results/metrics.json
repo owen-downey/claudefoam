@@ -1,0 +1,495 @@
+{
+  "freestream": {
+    "M": 2.0,
+    "T": 300.0,
+    "p": 101325.0,
+    "U": 694.4379021914054,
+    "rho": 1.176624281484062,
+    "p0": 792812.3017003254,
+    "T0": 540.0
+  },
+  "design": {
+    "H0": 0.05,
+    "theta_deg": 10,
+    "xr": 0.10039904008913728,
+    "hth": 0.03229694039505429,
+    "x_isolator_end": 0.1503990400891373,
+    "x_diffuser_end": 0.3503990400891373,
+    "x_outlet": 0.7503990400891374,
+    "hd": 0.05,
+    "hc": 0.08,
+    "step": 0.03,
+    "dz": 0.01,
+    "pBack": 500000.0,
+    "pBack_hot": 370000.0,
+    "phi": 0.35,
+    "FAst": 0.05840837213662927,
+    "mdot_air": 0.4085462488506309,
+    "mdot_fuel": 0.008351882468262059,
+    "YO2": 0.233,
+    "YN2": 0.767,
+    "k_in": 18.084149999999998,
+    "omega_in": 115266.69824311054,
+    "dy1": 4e-05,
+    "refinement": 1.0,
+    "t_fuel_on": [
+      15000,
+      17000
+    ],
+    "injector": {
+      "type": "massSource band (spray-bar row)",
+      "x": [
+        0.28,
+        0.29
+      ],
+      "y": [
+        0.022,
+        "wall"
+      ],
+      "dist_upstream_of_step": 0.06539904008913727,
+      "T_fuel": 300.0
+    },
+    "cells": 45100
+  },
+  "theory": {
+    "beta1_deg": 39.31393184481887,
+    "reflected_shock_angle_to_x_deg": 39.38404168280175,
+    "p1_over_pinf": 1.706578604000033,
+    "p2_over_pinf": 2.8031905443016165,
+    "M_throat": 1.2848893211629424,
+    "recovery_critical_ideal": 0.9549109198790794
+  },
+  "measured_shock_angles": {
+    "A": {
+      "shock1": 39.533489805591294,
+      "shock2": 40.09628814683987
+    },
+    "B1": {
+      "shock1": 39.171279846343396,
+      "shock2": 40.20889544511588
+    }
+  },
+  "runs": {
+    "Cold, shockFluid (test 1 Stage A)": {
+      "time": 45000,
+      "mdot_inlet": 0.4084729278648425,
+      "mdot_outlet": 0.4270690930684901,
+      "x_terminal_shock": 0.23507236581381552,
+      "x_shock_train_start": 0.236024,
+      "shock_frac_of_diffuser": 0.42336662862339114,
+      "rec_isolator_end": 0.9567466246842369,
+      "rec_diffuser_exit": 0.8624446188981132,
+      "rec_outlet": 0.7622230393259555,
+      "Ma_isolator_end": 1.2196322530508357,
+      "T_max": 534.1098022460938,
+      "p_max": 501021.84375,
+      "T0_outlet": 536.250899750668,
+      "T_outlet": 508.7208327427758,
+      "Ma_outlet": 0.4885344078075606
+    },
+    "Cold, multicomponentFluid (chem. off)": {
+      "time": 15000,
+      "mdot_inlet": 0.406930416890007,
+      "mdot_outlet": 0.42663606747550975,
+      "x_terminal_shock": 0.2405291094131148,
+      "x_shock_train_start": 0.241024,
+      "shock_frac_of_diffuser": 0.45065034661988757,
+      "rec_isolator_end": 0.9566630652915755,
+      "rec_diffuser_exit": 0.7993892654481345,
+      "rec_outlet": 0.7762232989088373,
+      "Ma_isolator_end": 1.2377567016219908,
+      "T_max": 537.5110473632812,
+      "p_max": 585630.625,
+      "T0_outlet": 528.4423606000055,
+      "T_outlet": 498.9162183757859,
+      "Ma_outlet": 0.5300608084477643
+    },
+    "Infinitely-fast chemistry (zone: combustor)": {
+      "time": 46000,
+      "mdot_inlet": 0.406930416890007,
+      "mdot_outlet": 0.4055303197306956,
+      "x_terminal_shock": 0.16273109573871125,
+      "x_shock_train_start": 0.158524,
+      "shock_frac_of_diffuser": 0.06166027824786979,
+      "rec_isolator_end": 0.9562478249966945,
+      "rec_diffuser_exit": 0.9014634449885742,
+      "rec_outlet": 0.707988650843968,
+      "Ma_isolator_end": 1.2167684473533669,
+      "T_max": 2153.419189453125,
+      "p_max": 623402.5625,
+      "T0_outlet": 1198.7808464190969,
+      "T_outlet": 1112.6227438533779,
+      "Ma_outlet": 0.7755655337921655
+    },
+    "Finite-rate EDC + one-step CH\u2084": {
+      "time": 60000,
+      "mdot_inlet": 0.406930416890007,
+      "mdot_outlet": 0.4473125979772055,
+      "x_terminal_shock": 0.33375837659767615,
+      "x_shock_train_start": 0.333524,
+      "shock_frac_of_diffuser": 0.9167966825426943,
+      "rec_isolator_end": 0.9592682934284933,
+      "rec_diffuser_exit": 0.8057314280891098,
+      "rec_outlet": 0.6648480606647451,
+      "Ma_isolator_end": 1.246403904245144,
+      "T_max": 537.6105346679688,
+      "p_max": 570594.625,
+      "T0_outlet": 509.6423809667087,
+      "T_outlet": 462.29200314545676,
+      "Ma_outlet": 0.7105832496204958
+    }
+  },
+  "infinitely_fast_chemistry": {
+    "averaging_check": {
+      "stated_window": [
+        40000,
+        46000
+      ],
+      "iterations_accumulated": 6000,
+      "valid": true
+    },
+    "fields": "iteration-averaged (LTS pseudo-time)",
+    "combustion_efficiency_exit_plane": 0.9350479529565974,
+    "T0_exit_massavg": 1198.7808464190969,
+    "T0_exit_complete_combustion": 1367.2855963122238,
+    "heat_release_fraction_from_T0": 0.7963161081925425,
+    "T_max": 2153.419189453125,
+    "T_ad_stoich_ref": 2481.7815608236924,
+    "p0_exit_over_p0inf": 0.707988650843968,
+    "recirculation_zone": {
+      "phi_median": 1.1640424728393555,
+      "phi_volavg": 1.1620090742297862,
+      "T_volavg": 2107.5373459172633,
+      "T_max": 2153.419189453125,
+      "Y_CO2_volavg": 0.1474496351207853,
+      "upstream_of_step_T_max": 516.7012329101562,
+      "upstream_of_step_Y_CO2_max": 0.0014415988698601723
+    },
+    "element_check": {
+      "max_abs_ZC_minus_ZN2": 0.004104733467102051,
+      "max_abs_ZH_minus_ZN2": 0.0036570243537425995,
+      "Y_CO2_max": 0.14984813332557678
+    },
+    "unsteadiness": {
+      "mdot_outlet_mean_std": [
+        0.44195693765833327,
+        0.10748569561539051
+      ],
+      "T_max_mean_std": [
+        2229.1706513333334,
+        38.78067866786335
+      ],
+      "p_max_mean_std": [
+        734975.8882666667,
+        79958.1363200659
+      ],
+      "T_rms_max": 564.5603637695312
+    },
+    "snapshots": [
+      {
+        "iteration": 44500,
+        "eta_exit": 0.9797964824941071,
+        "x_terminal_shock": 0.16818748213239576,
+        "rec_isolator_end": 0.9579572944445556,
+        "rec_diffuser_exit": 0.91886235033792,
+        "rec_outlet": 0.6664195490977017,
+        "T0_outlet": 1268.161604751758,
+        "T_max": 2252.8876953125,
+        "element_check": {
+          "max_abs_ZC_minus_ZN2": 0.0064370110630989075,
+          "max_abs_ZH_minus_ZN2": 0.0058288052678108215,
+          "Y_CO2_max": 0.15072251856327057
+        },
+        "recirculation_zone": {
+          "phi_median": 1.116688847541809,
+          "phi_volavg": 1.1056690831326266,
+          "T_volavg": 2116.7415675479797,
+          "T_max": 2252.8876953125,
+          "Y_CO2_volavg": 0.14641211670078702,
+          "upstream_of_step_T_max": 532.1531372070312,
+          "upstream_of_step_Y_CO2_max": 0.0010262165451422334
+        }
+      },
+      {
+        "iteration": 45000,
+        "eta_exit": 0.9802642716953442,
+        "x_terminal_shock": 0.16772142160372397,
+        "rec_isolator_end": 0.9583306831330257,
+        "rec_diffuser_exit": 0.9826826380414849,
+        "rec_outlet": 0.7829813857919344,
+        "T0_outlet": 1154.082646411156,
+        "T_max": 2201.587158203125,
+        "element_check": {
+          "max_abs_ZC_minus_ZN2": 0.00638219341635704,
+          "max_abs_ZH_minus_ZN2": 0.005782663822174072,
+          "Y_CO2_max": 0.1508132517337799
+        },
+        "recirculation_zone": {
+          "phi_median": 1.1614253520965576,
+          "phi_volavg": 1.1764065469840226,
+          "T_volavg": 2139.967839766797,
+          "T_max": 2201.587158203125,
+          "Y_CO2_volavg": 0.14813312679211002,
+          "upstream_of_step_T_max": 566.5067749023438,
+          "upstream_of_step_Y_CO2_max": 0.0023740073665976524
+        }
+      },
+      {
+        "iteration": 45500,
+        "eta_exit": 0.9651030765925961,
+        "x_terminal_shock": 0.16410142833095304,
+        "rec_isolator_end": 0.957735578505838,
+        "rec_diffuser_exit": 0.9087806684739433,
+        "rec_outlet": 0.7519156059942544,
+        "T0_outlet": 1258.9513139007304,
+        "T_max": 2218.37890625,
+        "element_check": {
+          "max_abs_ZC_minus_ZN2": 0.006618723273277283,
+          "max_abs_ZH_minus_ZN2": 0.005979806184768677,
+          "Y_CO2_max": 0.15080566704273224
+        },
+        "recirculation_zone": {
+          "phi_median": 1.1532152891159058,
+          "phi_volavg": 1.135721177207831,
+          "T_volavg": 2117.391626901257,
+          "T_max": 2218.37890625,
+          "Y_CO2_volavg": 0.14786691680450595,
+          "upstream_of_step_T_max": 526.5804443359375,
+          "upstream_of_step_Y_CO2_max": 0.0012417685938999057
+        }
+      },
+      {
+        "iteration": 46000,
+        "eta_exit": 0.9228294029071835,
+        "x_terminal_shock": 0.16389093055566095,
+        "rec_isolator_end": 0.9580810983144916,
+        "rec_diffuser_exit": 0.9196099662616556,
+        "rec_outlet": 0.6627649406429228,
+        "T0_outlet": 1220.6404223284285,
+        "T_max": 2198.6025390625,
+        "element_check": {
+          "max_abs_ZC_minus_ZN2": 0.006792861968278885,
+          "max_abs_ZH_minus_ZN2": 0.006144341081380844,
+          "Y_CO2_max": 0.15044119954109192
+        },
+        "recirculation_zone": {
+          "phi_median": 1.1771371364593506,
+          "phi_volavg": 1.219610425233538,
+          "T_volavg": 2119.4788233599406,
+          "T_max": 2198.6025390625,
+          "Y_CO2_volavg": 0.14794763134241481,
+          "upstream_of_step_T_max": 530.2167358398438,
+          "upstream_of_step_Y_CO2_max": 0.0023931225296109915
+        }
+      }
+    ],
+    "ideal_nozzle": {
+      "note": "INDICATIVE ONLY: 1-D isentropic nozzle from exit mass-averaged p0, T0 (averaged field), full expansion to p_inf, mdot = air + fuel by design; internal flow path only",
+      "V_exit": 995.6362215413784,
+      "specific_thrust_N_s_per_kg_air": 321.5520411791466,
+      "Isp_fuel_s": 1603.937526233472
+    }
+  },
+  "finite_rate_EDC": {
+    "averaging_check": {
+      "stated_window": [
+        54000,
+        60000
+      ],
+      "iterations_accumulated": 20000,
+      "valid": false,
+      "note": "fieldAverage accumulated a different window than stated (OF13 ignores timeStart; the keyword is startTime) -> averaged fields NOT used; final snapshot reported"
+    },
+    "fields": "final snapshot",
+    "combustion_efficiency_exit_plane": 3.842127721497183e-05,
+    "T0_exit_massavg": 509.6423809667087,
+    "T0_exit_complete_combustion": 1367.2855963122238,
+    "heat_release_fraction_from_T0": -0.036695452173488734,
+    "T_max": 537.6105346679688,
+    "T_ad_stoich_ref": 2481.7815608236924,
+    "p0_exit_over_p0inf": 0.6648480606647451,
+    "recirculation_zone": {
+      "phi_median": 0.7623617649078369,
+      "phi_volavg": 0.765668249966872,
+      "T_volavg": 457.53620345704877,
+      "T_max": 465.4447021484375,
+      "Y_CO2_volavg": 1.7014536521454607e-05,
+      "upstream_of_step_T_max": 506.3314208984375,
+      "upstream_of_step_Y_CO2_max": 6.729559390805662e-05
+    },
+    "element_check": {
+      "max_abs_ZC_minus_ZN2": 1.4118850231170654e-05,
+      "max_abs_ZH_minus_ZN2": 1.4040619134902954e-05,
+      "Y_CO2_max": 6.729559390805662e-05
+    },
+    "unsteadiness": {
+      "mdot_outlet_mean_std": [
+        0.429358057025,
+        0.05588197919306616
+      ],
+      "T_max_mean_std": [
+        528.620047025,
+        11.691719149067824
+      ],
+      "p_max_mean_std": [
+        619590.4046166667,
+        45025.009708023004
+      ],
+      "T_rms_max": null
+    },
+    "snapshots": [
+      {
+        "iteration": 47500,
+        "eta_exit": 0.011746328624761215,
+        "x_terminal_shock": 0.3320166960633432,
+        "rec_isolator_end": 0.958796338482152,
+        "rec_diffuser_exit": 0.8183617708472564,
+        "rec_outlet": 0.6919853571084358,
+        "T0_outlet": 541.4570748418472,
+        "T_max": 784.9454345703125,
+        "element_check": {
+          "max_abs_ZC_minus_ZN2": 0.0010898411273956299,
+          "max_abs_ZH_minus_ZN2": 0.0010703057050704956,
+          "Y_CO2_max": 0.022563088685274124
+        },
+        "recirculation_zone": {
+          "phi_median": 0.7387120723724365,
+          "phi_volavg": 0.7394078193945653,
+          "T_volavg": 514.1188678998305,
+          "T_max": 578.5469970703125,
+          "Y_CO2_volavg": 0.0033331911327455326,
+          "upstream_of_step_T_max": 784.9454345703125,
+          "upstream_of_step_Y_CO2_max": 0.022563088685274124
+        }
+      },
+      {
+        "iteration": 58500,
+        "eta_exit": 9.073481731633363e-05,
+        "x_terminal_shock": 0.3300992215555044,
+        "rec_isolator_end": 0.9591784846744148,
+        "rec_diffuser_exit": 0.8182323830150482,
+        "rec_outlet": 0.7012904421832176,
+        "T0_outlet": 540.0343569530588,
+        "T_max": 537.8490600585938,
+        "element_check": {
+          "max_abs_ZC_minus_ZN2": 2.555176615715027e-05,
+          "max_abs_ZH_minus_ZN2": 2.5391578674316406e-05,
+          "Y_CO2_max": 0.00013680059055332094
+        },
+        "recirculation_zone": {
+          "phi_median": 0.7580820322036743,
+          "phi_volavg": 0.7570192024564791,
+          "T_volavg": 463.11235055059984,
+          "T_max": 469.13983154296875,
+          "Y_CO2_volavg": 3.0248561706961715e-05,
+          "upstream_of_step_T_max": 531.5165405273438,
+          "upstream_of_step_Y_CO2_max": 0.00013680059055332094
+        }
+      },
+      {
+        "iteration": 59000,
+        "eta_exit": 9.088244630464194e-05,
+        "x_terminal_shock": 0.3296743319173227,
+        "rec_isolator_end": 0.9590934903270609,
+        "rec_diffuser_exit": 0.8023422856429618,
+        "rec_outlet": 0.6178912766158439,
+        "T0_outlet": 500.76531820985844,
+        "T_max": 506.2915954589844,
+        "element_check": {
+          "max_abs_ZC_minus_ZN2": 2.1766871213912964e-05,
+          "max_abs_ZH_minus_ZN2": 2.1632760763168335e-05,
+          "Y_CO2_max": 0.00011240543972235173
+        },
+        "recirculation_zone": {
+          "phi_median": 0.7613399028778076,
+          "phi_volavg": 0.762512755523754,
+          "T_volavg": 460.32453956707513,
+          "T_max": 474.0949401855469,
+          "Y_CO2_volavg": 2.569376574376821e-05,
+          "upstream_of_step_T_max": 506.2915954589844,
+          "upstream_of_step_Y_CO2_max": 0.00011240543972235173
+        }
+      },
+      {
+        "iteration": 59500,
+        "eta_exit": 8.196910567268408e-05,
+        "x_terminal_shock": 0.33151836019761155,
+        "rec_isolator_end": 0.9593855368639306,
+        "rec_diffuser_exit": 0.7985342154646499,
+        "rec_outlet": 0.6943423699568815,
+        "T0_outlet": 529.1152335823257,
+        "T_max": 544.7483520507812,
+        "element_check": {
+          "max_abs_ZC_minus_ZN2": 1.8108636140823364e-05,
+          "max_abs_ZH_minus_ZN2": 1.7996877431869507e-05,
+          "Y_CO2_max": 8.969662303570658e-05
+        },
+        "recirculation_zone": {
+          "phi_median": 0.7583609819412231,
+          "phi_volavg": 0.758585858137379,
+          "T_volavg": 460.51353451927895,
+          "T_max": 465.36004638671875,
+          "Y_CO2_volavg": 2.0839124849317775e-05,
+          "upstream_of_step_T_max": 521.3248291015625,
+          "upstream_of_step_Y_CO2_max": 8.969662303570658e-05
+        }
+      },
+      {
+        "iteration": 60000,
+        "eta_exit": 3.842127721497183e-05,
+        "x_terminal_shock": 0.33375837659767615,
+        "rec_isolator_end": 0.9592682934284933,
+        "rec_diffuser_exit": 0.8057314280891098,
+        "rec_outlet": 0.6648480606647451,
+        "T0_outlet": 509.6423809667087,
+        "T_max": 537.6105346679688,
+        "element_check": {
+          "max_abs_ZC_minus_ZN2": 1.4118850231170654e-05,
+          "max_abs_ZH_minus_ZN2": 1.4040619134902954e-05,
+          "Y_CO2_max": 6.729559390805662e-05
+        },
+        "recirculation_zone": {
+          "phi_median": 0.7623617649078369,
+          "phi_volavg": 0.765668249966872,
+          "T_volavg": 457.53620345704877,
+          "T_max": 465.4447021484375,
+          "Y_CO2_volavg": 1.7014536521454607e-05,
+          "upstream_of_step_T_max": 506.3314208984375,
+          "upstream_of_step_Y_CO2_max": 6.729559390805662e-05
+        }
+      }
+    ],
+    "ideal_nozzle": {
+      "note": "INDICATIVE ONLY: 1-D isentropic nozzle from exit mass-averaged p0, T0 (averaged field), full expansion to p_inf, mdot = air + fuel by design; internal flow path only",
+      "V_exit": 626.8045276273493,
+      "specific_thrust_N_s_per_kg_air": -54.81965332675238,
+      "Isp_fuel_s": -273.4465588321385
+    }
+  },
+  "flame_holding_estimate": {
+    "note": "order-of-magnitude only: Gulder S_L correlation and property scalings recalled from memory (unchecked); blowoff expected for Da = tau_res/tau_chem of order 1-10 (Zukoski-Marble use an empirical tau_chem)",
+    "from_field": "infinitely-fast chemistry, averaged",
+    "U_lip": 132.57973815669135,
+    "T_lip": 484.7043546605626,
+    "x_reattach": 0.5096644,
+    "L_rz": 0.1592653599108627,
+    "p_rz": 331498.1875,
+    "phi_rz_median": 1.1640424728393555,
+    "T_unburnt_used": 484.7043546605626,
+    "S_L_estimate": 0.5979988965172791,
+    "alpha_estimate": 1.5200671323588355e-05,
+    "tau_chem": 4.250715155032289e-05,
+    "tau_res": 0.0012012797892437573,
+    "Damkohler": 28.26065133584874
+  },
+  "attempts": {
+    "reacting_ifc_pb440_marginal": "Zone-limited infinitely-fast chemistry, p_back = 440 kPa, 15000 -> stopped at ~26500.\nInlet still started, but the terminal shock had crept forward to the isolator exit (x = 0.151 m at 25500) while\nthe exit T0 was still rising (1148 K at 25500, full burn ~1380 K): the same path to unstart as the 500 kPa run.\nLoss estimate (CFD-calibrated: isolator 0.955 x diffuser ~0.95 x dump/mixing ~0.91 x Rayleigh heating ~0.85-0.88)\ngives ~0.73 available vs ~0.71 needed at 440 kPa -> ~3 % margin. Stopped; rerun at 370 kPa (mid-diffuser shock).",
+    "reacting_ifc_pb500_unstart": "Zone-limited infinitely-fast chemistry with p_back = 500 kPa (test-1 design value), 15000 -> 36000.\nStarted and burning (exit-plane burnt fraction 0.996, terminal shock x = 0.200 m at iteration 18000), then, as the\ncombustor filled with hot gas (exit T0 -> ~1380 K), the terminal shock crept forward and the inlet UNSTARTED at\n~29000: inlet/isolator subsonic (M 0.3-0.5), captured air 0.407 -> ~0.30 kg/s, and a non-physical 4.7 MPa spike\nat the inflow/slipTop corner (the fixed supersonic inflow BC cannot represent an expelled shock / spillage).\nFields after 29000 are NOT a valid ramjet solution. Rerun in ../reacting_ifc with p_back = 440 kPa."
+  },
+  "test1_step_face_injection_IFC": {
+    "combustion_efficiency_exit_plane": 0.295784073089778,
+    "T0_exit": 822.0389114922714,
+    "x_terminal_shock": 0.21746367507564887,
+    "rec_diffuser_exit": 0.8535526719803372
+  }
+}

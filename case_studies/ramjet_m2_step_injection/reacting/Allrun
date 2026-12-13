@@ -1,0 +1,50 @@
+#!/bin/sh
+# Stage B/C: multicomponentFluid (pressure-based, transonic) on the same mesh as Stage A
+#   B1  cold, fuel off, chemistry off (0 -> 3000 upwind, -> B1END second order)  => compare with shockFluid
+#   C   at B1END: small ignition kernel (T=2000 K, step corner) + chemistry on, fuel ramped;
+#       0 -> phi over B1END -> B1END+2000 (table in 0/U), maxCo 0.2, run to ENDC
+#       10 kW step-corner heatSource (constant/fvModels) on to 20000, off by 22000, then unaided
+#   (Earlier attempts: a large kernel ignited after 4000 cold fuel-injection iterations, with the stored
+#    rho left inconsistent with the kernel T, gave a ~4x pressure spike and unstarted the inlet
+#    (log.foamRun.C_unstart_bigKernel, log.foamRun.C_rhoInconsistent).)
+cd "${0%/*}" || exit 1
+. /opt/openfoam13/etc/bashrc
+[ -n "$WM_PROJECT_DIR" ] || { echo "OpenFOAM not sourced"; exit 1; }
+set -e
+NP=${NP:-6}
+B1END=${B1END:-15000}
+ENDC=${ENDC:-32000}
+CD=system/controlDict; FS=system/fvSchemes
+rm -rf processor* postProcessing VTK [1-9]* constant/polyMesh log.foamRun.B* log.foamRun
+find 0 -mindepth 1 -maxdepth 1 ! -name U ! -name p ! -name T ! -name k ! -name omega ! -name nut ! -name alphat \
+       ! -name O2 ! -name N2 ! -name CH4 ! -name H2O ! -name CO2 ! -name Ydefault -exec rm -rf {} +
+foamDictionary -entry chemistry -set off constant/chemistryProperties > /dev/null
+foamDictionary -entry PIMPLE/maxCo -set 0.5 system/fvSolution > /dev/null
+for e in "div(phi,U)" "div(phi,Yi_h)" "div(phi,K)" "div(phid,p)" "div(phi,k)" "div(phi,omega)"; do
+    foamDictionary -entry "divSchemes/$e" -set "Gauss upwind" $FS > /dev/null; done
+blockMesh                > log.blockMesh 2>&1
+checkMesh                > log.checkMesh 2>&1
+grep -q "Mesh OK" log.checkMesh || { echo "checkMesh failed"; exit 1; }
+setFields                > log.setFields 2>&1
+foamDictionary -entry numberOfSubdomains -set $NP system/decomposeParDict > /dev/null
+decomposePar -force      > log.decomposePar 2>&1
+
+# ---- B1a: first order start
+foamDictionary -entry endTime -set 3000 $CD > /dev/null
+mpirun -np $NP foamRun -parallel > log.foamRun.B1a 2>&1
+# ---- B1b: second order (TVD limitedLinear), cold, fuel off
+foamDictionary -entry "divSchemes/div(phi,U)" -set "Gauss limitedLinearV 1" $FS > /dev/null
+for e in "div(phi,Yi_h)" "div(phi,K)" "div(phid,p)"; do
+    foamDictionary -entry "divSchemes/$e" -set "Gauss limitedLinear 1" $FS > /dev/null; done
+foamDictionary -entry endTime -set $B1END $CD > /dev/null
+mpirun -np $NP foamRun -parallel > log.foamRun.B1b 2>&1
+reconstructPar -time $B1END > log.reconstructPar.B1 2>&1
+# ---- C: ignite + chemistry on + fuel ramp
+mpirun -np $NP setFields -parallel -time $B1END -dict system/setFieldsDict.ignite > log.setFields.ignite 2>&1
+# setFields changes T only: drop the stored rho so it is rebuilt from psi*p (else p jumps by T_kernel/T)
+rm -f processor*/$B1END/rho
+foamDictionary -entry chemistry -set on constant/chemistryProperties > /dev/null
+foamDictionary -entry PIMPLE/maxCo -set 0.2 system/fvSolution > /dev/null
+foamDictionary -entry endTime -set $ENDC $CD > /dev/null
+mpirun -np $NP foamRun -parallel > log.foamRun 2>&1
+reconstructPar -latestTime > log.reconstructPar 2>&1

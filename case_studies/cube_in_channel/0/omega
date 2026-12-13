@@ -1,0 +1,17 @@
+FoamFile
+{
+    format      ascii;
+    class       volScalarField;
+    object      omega;
+}
+
+dimensions      [0 0 -1 0 0 0 0];
+internalField   uniform 111.8;
+
+boundaryField
+{
+    inlet            { type turbulentMixingLengthFrequencyInlet; mixingLength 0.01; value uniform 111.8; }
+    outlet           { type inletOutlet; inletValue uniform 111.8; value uniform 111.8; }
+    "(floor|cube)"   { type omegaWallFunction; value uniform 111.8; }
+    "(top|front|back)" { type symmetryPlane; }
+}

@@ -1,0 +1,40 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  unit-tests:
+    name: Exact-solution unit tests
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 -m unittest discover -s tests -v
+
+  example-case:
+    name: Run and verify the example case (OpenFOAM 13)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install OpenFOAM 13 (official openfoam.org packages)
+        run: |
+          sudo sh -c "wget -qO - https://dl.openfoam.org/gpg.key > /etc/apt/trusted.gpg.d/openfoam.asc"
+          sudo add-apt-repository -y http://dl.openfoam.org/ubuntu
+          sudo apt-get update -q
+          sudo apt-get install -y -q openfoam13 python3-numpy python3-matplotlib
+
+      - name: Allrun (mesh, checkMesh gate, solve, verify against theory)
+        run: examples/oblique_shock_ramp/Allrun
+
+      - name: Upload results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: oblique-shock-ramp-results
+          path: |
+            examples/oblique_shock_ramp/results/
+            examples/oblique_shock_ramp/log.*

@@ -1,0 +1,21 @@
+FoamFile
+{
+    format      ascii;
+    class       dictionary;
+    object      nonCouplePatchFields;
+}
+
+U
+{
+    type            movingWallSlipVelocity;
+    value           uniform (0 0 0);
+}
+nut
+{
+    type            calculated;
+    value           uniform 0;
+}
+"(p|k|omega)"
+{
+    type            zeroGradient;
+}

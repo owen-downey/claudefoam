@@ -1,0 +1,48 @@
+# ---------------------------------------------------------------- OpenFOAM run output
+# Time directories (keep the initial conditions 0/ and 0.orig/)
+[1-9]*/
+0.[0-9]*/
+processor*/
+postProcessing/
+dynamicCode/
+VTK/
+VTK_*/
+# Generated meshes and geometry (rebuilt by Allrun from blockMeshDict / CAD sources)
+**/constant/polyMesh/
+**/constant/fvMesh/
+**/constant/extendedFeatureEdgeMesh/
+**/constant/geometry/
+**/constant/triSurface/
+*.eMesh
+# Logs written by Allrun / runApplication
+log.*
+*.log
+# Large intermediate files
+*.vtk
+*.vtu
+*.vtp
+*.pvd
+frames/
+
+# ---------------------------------------------------------------- scratch workspace
+# Day-to-day simulations live here (CLAUDE.md rule 2); promote verified cases to examples/.
+/cases/
+# Parameter-study run directories (results are kept in study/results/)
+**/study/runs/
+
+# ---------------------------------------------------------------- Python / tools
+__pycache__/
+*.py[cod]
+.venv/
+.ipynb_checkpoints/
+
+# ---------------------------------------------------------------- editors / OS
+.vscode/
+.idea/
+*.swp
+*~
+.DS_Store
+Thumbs.db
+
+# ---------------------------------------------------------------- local Claude Code settings
+.claude/settings.local.json

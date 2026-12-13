@@ -1,0 +1,27 @@
+#!/bin/sh
+# Stage A: cold flow, shockFluid (density-based Kurganov) -- shock verification
+cd "${0%/*}" || exit 1
+. /opt/openfoam13/etc/bashrc
+[ -n "$WM_PROJECT_DIR" ] || { echo "OpenFOAM not sourced"; exit 1; }
+set -e
+NP=${NP:-4}
+rm -rf processor* postProcessing VTK [1-9]* constant/polyMesh
+find 0 -mindepth 1 -maxdepth 1 ! -name U ! -name p ! -name T ! -name k ! -name omega ! -name nut ! -name alphat -exec rm -rf {} +
+blockMesh                > log.blockMesh 2>&1
+checkMesh                > log.checkMesh 2>&1
+grep -q "Mesh OK" log.checkMesh || { echo "checkMesh failed"; exit 1; }
+setFields                > log.setFields 2>&1
+foamDictionary -entry numberOfSubdomains -set $NP system/decomposeParDict > /dev/null
+decomposePar -force      > log.decomposePar 2>&1
+# A1: first-order reconstruction (impulsive start)
+for f in rho U T; do foamDictionary -entry "interpolationSchemes/reconstruct($f)" -set upwind system/fvSchemes > /dev/null; done
+foamDictionary -entry endTime -set 3000 system/controlDict > /dev/null
+mpirun -np $NP foamRun -parallel > log.foamRun.stage1 2>&1
+# A2: second-order (van Leer) restart
+foamDictionary -entry "interpolationSchemes/reconstruct(rho)" -set vanLeer  system/fvSchemes > /dev/null
+foamDictionary -entry "interpolationSchemes/reconstruct(U)"   -set vanLeerV system/fvSchemes > /dev/null
+foamDictionary -entry "interpolationSchemes/reconstruct(T)"   -set vanLeer  system/fvSchemes > /dev/null
+foamDictionary -entry endTime -set ${ENDA:-30000} system/controlDict > /dev/null
+mpirun -np $NP foamRun -parallel > log.foamRun 2>&1
+reconstructPar -latestTime > log.reconstructPar 2>&1
+foamToVTK -latestTime -fields '(p U T Ma totalPressureCompressible(rhoInf=1,pInf=0) rho)' > log.foamToVTK 2>&1 || foamToVTK -latestTime > log.foamToVTK 2>&1

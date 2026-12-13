@@ -1,0 +1,6 @@
+Zone-limited infinitely-fast chemistry with p_back = 500 kPa (test-1 design value), 15000 -> 36000.
+Started and burning (exit-plane burnt fraction 0.996, terminal shock x = 0.200 m at iteration 18000), then, as the
+combustor filled with hot gas (exit T0 -> ~1380 K), the terminal shock crept forward and the inlet UNSTARTED at
+~29000: inlet/isolator subsonic (M 0.3-0.5), captured air 0.407 -> ~0.30 kg/s, and a non-physical 4.7 MPa spike
+at the inflow/slipTop corner (the fixed supersonic inflow BC cannot represent an expelled shock / spillage).
+Fields after 29000 are NOT a valid ramjet solution. Rerun in ../reacting_ifc with p_back = 440 kPa.

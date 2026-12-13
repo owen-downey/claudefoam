@@ -1,0 +1,5 @@
+#!/bin/sh
+cd "${0%/*}" || exit 1
+# Remove everything Allrun generates; keep 0/, constant/, system/ and committed results/.
+find . -maxdepth 1 -type d -regex '\./[0-9.e+-]+' ! -name 0 -exec rm -rf {} +
+rm -rf constant/polyMesh processor* postProcessing VTK dynamicCode log.*

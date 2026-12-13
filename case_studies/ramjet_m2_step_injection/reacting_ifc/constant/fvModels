@@ -1,0 +1,2 @@
+FoamFile { format ascii; class dictionary; object fvModels; }
+// no heat source / ignition aid needed: infinitely-fast chemistry does not depend on T

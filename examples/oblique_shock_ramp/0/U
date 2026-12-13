@@ -1,0 +1,48 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+  =========                 |
+  \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox
+   \\    /   O peration     | Website:  https://openfoam.org
+    \\  /    A nd           | Version:  13
+     \\/     M anipulation  |
+\*---------------------------------------------------------------------------*/
+FoamFile
+{
+    format      ascii;
+    class       volVectorField;
+    location    "0";
+    object      U;
+}
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+// Freestream M = 2.5: U = M sqrt(gamma R T) = 2.5 x 347.250 m/s
+dimensions      [0 1 -1 0 0 0 0];
+
+internalField   uniform (868.12535 0 0);
+
+boundaryField
+{
+    inlet
+    {
+        type            fixedValue;
+        value           uniform (868.12535 0 0);
+    }
+    outlet
+    {
+        type            zeroGradient;      // supersonic outflow
+    }
+    top
+    {
+        type            symmetryPlane;
+    }
+    ramp
+    {
+        type            slip;              // inviscid wall
+    }
+    frontAndBack
+    {
+        type            empty;
+    }
+}
+
+
+// ************************************************************************* //

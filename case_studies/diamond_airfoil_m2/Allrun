@@ -1,0 +1,30 @@
+#!/bin/sh
+# Mesh factor 1.0, angle of attack 0 deg
+cd "${0%/*}" || exit 1
+. /opt/openfoam13/etc/bashrc
+[ -n "$WM_PROJECT_DIR" ] || { echo "OpenFOAM not sourced"; exit 1; }
+set -e
+# clean previous results so reruns start from a fresh state
+rm -rf processor* postProcessing VTK [1-9]* log.*
+find 0 -mindepth 1 -maxdepth 1 ! -name U ! -name p ! -name T ! -name k ! -name omega ! -name nut ! -name alphat -exec rm -rf {} +
+python3 gen.py 1.0 0 6    > log.gen
+blockMesh                      > log.blockMesh 2>&1
+checkMesh                      > log.checkMesh 2>&1
+grep -q "Mesh OK" log.checkMesh || { echo "checkMesh failed"; exit 1; }
+decomposePar -force            > log.decomposePar 2>&1
+# Stage 1: first-order reconstruction
+mpirun -np 6 foamRun -parallel > log.foamRun.stage1 2>&1
+# Stage 2: second-order (van Leer) restart
+foamDictionary -entry "interpolationSchemes/reconstruct(rho)" -set vanLeer  system/fvSchemes > /dev/null
+foamDictionary -entry "interpolationSchemes/reconstruct(U)"   -set vanLeerV system/fvSchemes > /dev/null
+foamDictionary -entry "interpolationSchemes/reconstruct(T)"   -set vanLeer  system/fvSchemes > /dev/null
+foamDictionary -entry startFrom -set latestTime system/controlDict > /dev/null
+foamDictionary -entry endTime -set 30000 system/controlDict > /dev/null
+mpirun -np 6 foamRun -parallel > log.foamRun 2>&1
+# Stage 3: halve the Courant number (at 0.2 the medium and fine meshes sustain surface oscillations)
+foamDictionary -entry PIMPLE/maxCo -set 0.1 system/fvSolution > /dev/null
+foamDictionary -entry endTime -set 52000 system/controlDict > /dev/null
+mpirun -np 6 foamRun -parallel >> log.foamRun 2>&1
+reconstructPar -latestTime     > log.reconstructPar 2>&1
+foamToVTK -latestTime          > log.foamToVTK 2>&1
+python3 postprocess.py         > log.postprocess 2>&1

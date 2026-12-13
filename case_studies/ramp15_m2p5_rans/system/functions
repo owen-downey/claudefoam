@@ -1,0 +1,33 @@
+FoamFile
+{
+    format ascii;
+    class dictionary;
+    object functions;
+}
+
+#includeFunc MachNo
+#includeFunc yPlus
+#includeFunc wallShearStress
+
+rampPressure
+{
+    type            surfaceFieldValue;
+    libs            ("libfieldFunctionObjects.so");
+    writeControl    timeStep;
+    writeInterval   20;
+    log             false;
+    writeFields     false;
+    select          patch;
+    patch           wall;
+    operation       areaAverage;
+    fields          (p);
+}
+probes
+{
+    type            probes;
+    libs            ("libsampling.so");
+    writeControl    timeStep;
+    writeInterval   20;
+    fields          (p);
+    probeLocations  ((0.1 0.0269 0.005) (0.18 0.0485 0.005) (0.1 0.06 0.005));
+}

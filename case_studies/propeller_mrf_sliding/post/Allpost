@@ -1,0 +1,17 @@
+#!/bin/bash
+# post-processing for propeller_mrf_sliding (quick pass + final renders; cfd-post-arbitrary)
+cd "${0%/*}" || exit 1
+source /opt/openfoam13/etc/bashrc
+set -e -o pipefail
+R=../results; F=../sliding/frames
+python3 bemt.py --json bemt.json > log.bemt
+pvbatch radial_loading.py ../mrf radial_mrf.json > log.radial 2>&1
+python3 postprocess.py > log.postprocess
+# final renders: converged MRF and the last sliding revolution (frames written every 6 deg from t = 0.12 s)
+pvbatch render.py mrf ../mrf $R > log.render_mrf 2>&1
+# frames rendered by NPR pvbatch processes side by side (~1.5 GB each with the resample; 14 GB RAM -> 4)
+NPR=4
+rm -rf $F && ~/.claude/skills/cfd-post-arbitrary/scripts/pvbatch_parallel.sh $NPR log.render_anim \
+    pvbatch render.py anim ../sliding $F 0.1201
+python3 make_gif.py $F $R/sliding_streamlines_iso.gif --prefix iso --width 960 --fps 12 >> log.render_anim
+python3 make_gif.py $F $R/sliding_slice_side.gif   --prefix side --width 960 --fps 12 >> log.render_anim

@@ -1,0 +1,18 @@
+FoamFile
+{
+    format      ascii;
+    class       volVectorField;
+    object      U;
+}
+
+dimensions      [0 1 -1 0 0 0 0];
+internalField   uniform (10 0 0);
+boundaryField
+{
+    #includeEtc "caseDicts/setConstraintTypes"
+    inlet   { type fixedValue; value uniform (10 0 0); }
+    outlet  { type inletOutlet; inletValue uniform (0 0 0); value $internalField; }
+    propeller { type MRFnoSlip; value uniform (0 0 0); }      // sliding stage: movingWallVelocity
+    "nonCouple.*" { type movingWallSlipVelocity; value uniform (0 0 0); }
+    "(floor|top|sideA|sideB)" { type symmetryPlane; }
+}

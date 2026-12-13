@@ -1,0 +1,22 @@
+#!/bin/sh
+# Ramjet test case: M=2, T=300 K, p=101.325 kPa, 2-D planar half model.
+#   1. theory.py / design1d.py : oblique-shock theory + 1-D cycle sizing (reference values)
+#   2. gen.py                  : writes cold_shockFluid/ and reacting/ (same mesh)
+#   3. cold_shockFluid/Allrun  : Stage A, shock verification (density-based)
+#   4. reacting/Allrun         : Stage B (cold, pressure-based) + Stage C finite-rate attempt
+#                                (EDC + one-step CH4, kernel + heater ignition) -> flame blows out
+#   5. reacting_ifc/Allrun     : Stage C' infinitely-fast chemistry from the cold B1 state at 15000
+#                                (needs reacting/ dictionaries and reacting_ifc/B1cold_15000) -> reported
+#   6. postprocess.py final    : plots + metrics -> results/
+# Stages A and B/C are independent; by default they run one after the other (6 physical cores).
+cd "${0%/*}" || exit 1
+. /opt/openfoam13/etc/bashrc
+[ -n "$WM_PROJECT_DIR" ] || { echo "OpenFOAM not sourced"; exit 1; }
+set -e
+python3 theory.py   > log.theory
+python3 design1d.py > log.design1d
+python3 gen.py ${1:-1} all > log.gen
+NP=6 ./cold_shockFluid/Allrun
+NP=6 ./reacting/Allrun
+NP=6 ./reacting_ifc/Allrun
+python3 postprocess.py final > log.postprocess 2>&1

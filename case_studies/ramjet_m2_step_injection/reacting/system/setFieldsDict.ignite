@@ -1,0 +1,20 @@
+FoamFile
+{
+    format ascii;
+    class dictionary;
+    object setFieldsDict;
+}
+
+// Ignition: small hot kernel in the step corner (T only), applied when fuel + chemistry start
+zones
+{
+    kernel
+    {
+        type box;
+        box  (0.350399 0.047 -1) (0.390399 0.08 1);
+        values
+        {
+            T   2000;
+        }
+    }
+}

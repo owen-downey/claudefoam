@@ -1,0 +1,24 @@
+FoamFile
+{
+    format ascii;
+    class dictionary;
+    object chemistryProperties;
+}
+
+chemistryType
+    {
+        solver          EulerImplicit;
+        }
+        EulerImplicitCoeffs   // as tutorials/multiRegion/CHT/reverseBurner (ships this mechanism); seulex stalled on the ignition kernel
+        {
+            cTauChem        1;
+    }
+    chemistry       off;              // switched on in Allrun stage C
+    initialChemicalTimeStep 1e-07;
+    odeCoeffs
+    {
+        solver          seulex;
+        absTol          1e-8;
+        relTol          1e-1;
+    }
+    #include "reactions"

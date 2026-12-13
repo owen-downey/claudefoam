@@ -1,0 +1,51 @@
+#!/bin/bash
+# propeller_mrf_sliding / stage 2: transient sliding mesh (solidBody rotating cellZone + non-conformal couples),
+# started from the converged MRF solution in ../mrf (cfd-rotating-machinery: MRF first, then mover).
+#   stage A: revolutions 1-4 (0 -> 0.12 s), written once per revolution   -> log.foamRun.stageA
+#   stage B: revolution 5   (0.12 -> 0.15 s), written every 6 deg (frames) -> log.foamRun
+# 1 deg of rotation per time step (dt = 8.3333e-5 s at 2000 rpm).
+# Usage: ./Allrun [-stageB]   (-stageB: skip setup and stage A, continue from the decomposed case)
+cd "${0%/*}" || exit 1
+source /opt/openfoam13/etc/bashrc
+[ -n "$WM_PROJECT_DIR" ] || { echo "OpenFOAM not sourced"; exit 1; }
+set -e -o pipefail
+NP=6
+MRF=../mrf
+REV=0.03
+
+if [ "$1" != "-stageB" ]; then
+    find . -maxdepth 1 -type d -regex "./[0-9.e+-]+" -exec rm -rf {} +
+    rm -rf processor* postProcessing constant/polyMesh log.*
+    latest=$(foamListTimes -case $MRF -latestTime | tail -1)
+    [ -n "$latest" ] && [ "$latest" != "0" ] || { echo "no MRF solution in $MRF"; exit 1; }
+    echo "initialising from $MRF/$latest" > log.init
+    cp -r $MRF/constant/polyMesh constant/
+    mkdir 0 && for f in U p k omega nut; do cp $MRF/$latest/$f 0/; done
+    # rotor wall moves with the mesh now (was MRFnoSlip in the MRF stage)
+    foamDictionary -entry boundaryField/propeller/type -set movingWallVelocity 0/U >> log.init
+    # sliding interface: faceZone rotatingZone -> baffles -> split -> non-conformal couple
+    createBaffles > log.createBaffles 2>&1
+    splitBaffles > log.splitBaffles 2>&1          # no -fields: it cannot load nutkWallFunction (tutorial pattern)
+    createNonConformalCouples -fields nonCouple1 nonCouple2 > log.createNonConformalCouples 2>&1
+    checkMesh > log.checkMesh 2>&1
+    # gate (CLAUDE.md rule 4). After splitting the interface, <=5 interface faces are re-evaluated as BOUNDARY
+    # faces and exceed skewness 4 (seen: 1 face, 4.196; same mesh had max 3.36 as internal faces). That warning
+    # is tolerated; every other checkMesh failure stops the run.
+    if ! grep -q "Mesh OK" log.checkMesh; then
+        if grep '\*\*\*' log.checkMesh | grep -qv "highly skew faces"; then echo "checkMesh failed"; exit 1; fi
+        nskew=$(grep -oP '\d+(?= highly skew faces)' log.checkMesh)
+        [ "$nskew" -le 5 ] || { echo "checkMesh: $nskew skewed faces"; exit 1; }
+        echo "checkMesh: tolerating $nskew boundary-skew face(s) on the NCC interface" >> log.init
+    fi
+    foamDictionary -entry numberOfSubdomains -set $NP system/decomposeParDict > /dev/null
+    decomposePar -force > log.decomposePar 2>&1
+
+    foamDictionary -entry endTime       -set $(python3 -c "print(4*$REV)") system/controlDict > /dev/null
+    foamDictionary -entry writeInterval -set $REV system/controlDict > /dev/null
+    mpirun -np $NP foamRun -parallel > log.foamRun.stageA 2>&1
+fi
+
+foamDictionary -entry endTime       -set $(python3 -c "print(5*$REV)") system/controlDict > /dev/null
+foamDictionary -entry writeInterval -set $(python3 -c "print($REV/60)") system/controlDict > /dev/null
+mpirun -np $NP foamRun -parallel > log.foamRun 2>&1
+reconstructPar -newTimes > log.reconstructPar 2>&1

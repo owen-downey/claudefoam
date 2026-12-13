@@ -1,0 +1,46 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+  =========                 |
+  \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox
+   \\    /   O peration     | Website:  https://openfoam.org
+    \\  /    A nd           | Version:  13
+     \\/     M anipulation  |
+\*---------------------------------------------------------------------------*/
+FoamFile
+{
+    format      ascii;
+    class       dictionary;
+    location    "system";
+    object      controlDict;
+}
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+solver          shockFluid;
+
+// Steady solution by local time stepping (ddtSchemes localEuler): "time" is the
+// iteration count. From iteration 1250 every deliverable stays within 0.1 x its
+// tolerance of the converged value (study/README.md, stage R).
+startFrom       startTime;
+startTime       0;
+stopAt          endTime;
+endTime         1250;
+deltaT          1;
+
+writeControl    timeStep;
+writeInterval   1250;           // write the converged state only
+purgeWrite      0;
+writeFormat     ascii;
+writePrecision  10;
+writeCompression off;
+timeFormat      general;
+timePrecision   6;
+runTimeModifiable false;
+
+functions
+{
+    #includeFunc MachNo
+    #includeFunc writeCellCentres
+    #includeFunc writeCellVolumes
+}
+
+
+// ************************************************************************* //

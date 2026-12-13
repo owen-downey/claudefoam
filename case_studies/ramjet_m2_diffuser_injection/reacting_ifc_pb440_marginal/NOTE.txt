@@ -1,0 +1,5 @@
+Zone-limited infinitely-fast chemistry, p_back = 440 kPa, 15000 -> stopped at ~26500.
+Inlet still started, but the terminal shock had crept forward to the isolator exit (x = 0.151 m at 25500) while
+the exit T0 was still rising (1148 K at 25500, full burn ~1380 K): the same path to unstart as the 500 kPa run.
+Loss estimate (CFD-calibrated: isolator 0.955 x diffuser ~0.95 x dump/mixing ~0.91 x Rayleigh heating ~0.85-0.88)
+gives ~0.73 available vs ~0.71 needed at 440 kPa -> ~3 % margin. Stopped; rerun at 370 kPa (mid-diffuser shock).

@@ -1,0 +1,14 @@
+FoamFile
+{
+    format      ascii;
+    class       dictionary;
+    object      MRFProperties;
+}
+
+MRF1
+{
+    cellZone    rotatingZone;
+    origin      (0 0 0);
+    axis        (1 0 0);
+    omega       2000 [rpm];
+}

@@ -1,0 +1,43 @@
+FoamFile
+{
+    format ascii;
+    class dictionary;
+    object functions;
+}
+
+wallT
+{
+    type            surfaceFieldValue;
+    libs            ("libfieldFunctionObjects.so");
+    writeControl    timeStep;
+    writeInterval   100;
+    log             false;
+    writeFields     false;
+    select          patch;
+    patch           wedge;
+    operation       areaAverage;
+    fields          (T);
+}
+
+#includeFunc MachNo
+#includeFunc yPlus
+#includeFunc wallShearStress
+
+forceCoeffs
+{
+    type            forceCoeffs;
+    libs            ("libforces.so");
+    writeControl    timeStep;
+    writeInterval   20;
+    log             false;
+    patches         (wedge);
+    pRef            101325.0;
+    rhoInf          1.176413;
+    magUInf         694.50022;
+    lRef            0.1;
+    Aref            0.001;
+    CofR            (0.05 0 0);
+    dragDir         (1.0000000000 0.0000000000 0);
+    liftDir         (-0.0000000000 1.0000000000 0);
+    pitchAxis       (0 0 -1);
+}

@@ -1,0 +1,32 @@
+#!/bin/bash
+# propeller_mrf_sliding / stage 1: steady MRF (frozen rotor) solution of a 3-blade propeller in a 10 m/s freestream.
+# Usage: ./Allrun [-nomesh]      (-nomesh: keep constant/polyMesh)
+# endTime 1000: thrust/torque level off by ~300 iterations (last-10% std 0.015%); residuals plateau ~1e-4.
+# Order (cfd-cad-import -> cfd-mesh-quality -> cfd-rotating-machinery -> cfd-solve-stabilize):
+#   imported_cad/prepare.sh -> make_snappy_case.py -> add_rotating_zone.py -> Allmesh (checkMesh gate) -> foamRun
+cd "${0%/*}" || exit 1
+source /opt/openfoam13/etc/bashrc
+[ -n "$WM_PROJECT_DIR" ] || { echo "OpenFOAM not sourced"; exit 1; }
+set -e -o pipefail
+NP=6
+S=~/.claude/skills/cfd-cad-import/scripts
+
+# clean (numeric-only time directories)
+find . -maxdepth 1 -type d -regex "./[0-9.e+-]+" ! -name 0.orig -exec rm -rf {} +
+rm -rf processor* postProcessing log.foamRun log.decomposePar log.reconstructPar
+
+if [ "$1" != "-nomesh" ]; then
+    imported_cad/prepare.sh
+    python3 -I $S/make_snappy_case.py --case . --stl-dir imported_cad/processed --parts propeller.stl \
+        --dx 0.1 --lref 0.4 --up 3 --down 8 --lat 3 --top 3 --surf-level 6 6 --feat-level 6 \
+        --wake-level 2 --wake-len 4 --max-cells 3e6 > log.make_snappy_case
+    python3 add_rotating_zone.py . >> log.make_snappy_case
+    ./Allmesh                                   # stops unless checkMesh prints "Mesh OK"
+fi
+grep -q "Mesh OK" log.checkMesh
+
+cp -r 0.orig 0
+foamDictionary -entry numberOfSubdomains -set $NP system/decomposeParDict > /dev/null
+decomposePar -force > log.decomposePar 2>&1
+mpirun -np $NP foamRun -parallel > log.foamRun 2>&1
+reconstructPar -latestTime > log.reconstructPar 2>&1

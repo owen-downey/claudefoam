@@ -1,0 +1,57 @@
+{
+ "case": "cube_in_channel",
+ "time": 600,
+ "cells": 216000,
+ "checkMesh_ok": true,
+ "Cd_mean_last100": 1.4379317695,
+ "Cd_std_last100": 0.002541293478328481,
+ "Cd_min_last100": 1.43235751,
+ "Cd_max_last100": 1.44179426,
+ "Cl_mean_last100": 0.6106686709500001,
+ "Cd_mean_last200": 1.4377750192499998,
+ "Cd_std_last200": 0.00538421552912001,
+ "Cd_min_last200": 1.42968886,
+ "Cd_max_last200": 1.44973332,
+ "Cl_mean_last200": 0.622731599575,
+ "Cd_final": 1.43490339,
+ "Fx_cube_N": 0.8626650116847501,
+ "Fx_pressure_N": 0.8638677040999999,
+ "Fx_viscous_N": -0.00120269241525,
+ "Fx_cube_N_std": 0.0032305294024059378,
+ "Fy_cube_N": 0.3736389597025,
+ "Fz_cube_N_mean": -0.0048169637011575,
+ "Fz_cube_N_rms": 0.045737958071276064,
+ "Fz_cube_N_final": 0.050629319096000006,
+ "Fx_floor_N": 0.17596496727500002,
+ "Cd_from_force": 1.4377750194745835,
+ "dp_static_Pa": 5.209368677459734,
+ "dp_total_Pa": 4.181100824909441,
+ "massflow_in_m3s": 2.40000013113022,
+ "massflow_out_m3s": 2.399875742508655,
+ "mass_imbalance_pct": -0.005182858948684378,
+ "momentum_balance_N": {
+  "inlet_minus_outlet_final_fields": 1.0835082925454482,
+  "cube_plus_floor_final_iteration": 1.02986128281,
+  "cube_plus_floor_mean_last200": 1.0386299789597502
+ },
+ "yPlus_last": {
+  "floor": {
+   "min": 16.3223532,
+   "max": 70.4624017,
+   "avg": 50.271859
+  },
+  "cube": {
+   "min": 17.2996135,
+   "max": 70.077314,
+   "avg": 39.6411027
+  }
+ },
+ "upstream_floor_separation_x": [
+  -0.1057
+ ],
+ "wake_reattachment_x": [
+  0.3568
+ ],
+ "wake_Lr_over_H_from_rear_face": 3.068,
+ "roof_reverse_flow_fraction": 0.8109452736318408
+}

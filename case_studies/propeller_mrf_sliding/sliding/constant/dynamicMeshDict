@@ -1,0 +1,18 @@
+FoamFile
+{
+    format      ascii;
+    class       dictionary;
+    object      dynamicMeshDict;
+}
+
+mover
+{
+    type            motionSolver;
+    libs            ("libfvMotionSolvers.so");
+    motionSolver    solidBody;
+    cellZone        rotatingZone;
+    solidBodyMotionFunction  rotatingMotion;
+    origin          (0 0 0);
+    axis            (1 0 0);
+    omega           2000 [rpm];        // same as ../mrf/constant/MRFProperties
+}

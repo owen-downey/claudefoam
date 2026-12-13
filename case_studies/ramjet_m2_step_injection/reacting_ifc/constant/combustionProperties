@@ -1,0 +1,15 @@
+FoamFile { format ascii; class dictionary; object combustionProperties; }
+combustionModel infinitelyFastChemistry;
+infinitelyFastChemistryCoeffs
+{
+    semiImplicit yes;
+    C            1e-5;    // [s] under LTS (deltaT = 1)
+}
+reaction
+{
+    // N2 must appear: singleStepCombustion takes the air/fuel ratio (and the 'complete-combustion'
+    // product targets) from it. 7.52 N2 matches the case air, YO2 0.233 / YN2 0.767 (N2/O2 = 3.76 mol).
+    // Without it pure air is mapped to ~77 % products -> element (C, H) conservation violated
+    // (log.foamRun*.noN2_elementError).
+    reaction "CH4 + 2O2 + 7.52N2 = CO2 + 2H2O + 7.52N2";
+}

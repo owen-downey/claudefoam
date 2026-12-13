@@ -1,0 +1,21 @@
+#!/bin/bash
+# propeller_mrf_sliding: workflow test - subsonic (incompressible, tip Mach 0.13) flow through a rotating 3-blade propeller.
+#   cad/      geometry generator (gmsh/OpenCASCADE -> STEP in mm)
+#   mrf/      stage 1: CAD import + snappyHexMesh + steady MRF (frozen rotor)          [mrf/Allrun]
+#   sliding/  stage 2: same mesh + non-conformal sliding interface, transient, 5 revs  [sliding/Allrun]
+#   post/     BEMT reference, metrics/plots (postprocess.py), ParaView renders + GIF
+#   results/  deliverables (README.md, metrics.json, PNG, GIF)
+# Run time on 6 cores: mesh ~3 min, MRF ~17 min (1000 it), sliding ~3.2 h, post ~30 min.
+cd "${0%/*}" || exit 1
+source /opt/openfoam13/etc/bashrc
+[ -n "$WM_PROJECT_DIR" ] || { echo "OpenFOAM not sourced"; exit 1; }
+set -e -o pipefail
+ROOT=$PWD
+
+(cd cad && python3 make_propeller_geo.py > log.make_geo && gmsh propeller.geo -0 > log.gmsh.propeller 2>&1 \
+        && gmsh rotatingZone.geo -0 > log.gmsh.zone 2>&1 && rm -f *.geo_unrolled)
+cp cad/propeller.step cad/rotatingZone.step mrf/imported_cad/
+
+mrf/Allrun
+sliding/Allrun
+post/Allpost

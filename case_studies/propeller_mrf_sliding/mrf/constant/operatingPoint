@@ -1,0 +1,6 @@
+// Operating point of propeller_mrf_sliding (included by MRFProperties, dynamicMeshDict and read by post scripts)
+Uinf     10;          // freestream [m/s], +x
+rpm      2000;        // rotor speed, +omega about +x
+D        0.4;         // rotor diameter [m]
+rhoRef   1.2;         // density for forces (incompressible solver works with p/rho)
+nu       1.5e-05;     // air at ~20 C [m2/s]

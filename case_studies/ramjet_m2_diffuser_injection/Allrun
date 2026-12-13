@@ -1,0 +1,21 @@
+#!/bin/sh
+# ramjet_m2_diffuser_injection: M=2, T=300 K, p=101.325 kPa ramjet (same flow path as ../ramjet_m2_step_injection), fuel injection moved
+# upstream: CH4 spray-bar row in the subsonic diffuser (massSource band, 65 mm upstream of the dump step).
+#   1. theory.py / design1d.py : reference values (unchanged inlet)
+#   2. gen.py 1 B              : writes reacting/ (no step-face fuel patch; massSource fvModel; 'combustor' zone)
+#   3. reacting/Allrun         : B1 cold flow (fuel off) -> B1cold_15000
+#   4. reacting_ifc/Allrun     : zone-limited infinitely-fast chemistry 15000 -> 46000 (averaged 40000-46000), p_back 370 kPa (mixing screen, upper bound)
+#   5. reacting_edc/Allrun     : finite-rate EDC + one-step CH4 from the burning IFC field at 40000 -> 60000 (flame holding; blows out ~46000)
+#   6. postprocess.py final    : plots + metrics -> results/
+# Stage A (shockFluid inlet verification) is not repeated: the inlet is unchanged; ../ramjet_m2_step_injection/cold_shockFluid is used.
+cd "${0%/*}" || exit 1
+. /opt/openfoam13/etc/bashrc
+[ -n "$WM_PROJECT_DIR" ] || { echo "OpenFOAM not sourced"; exit 1; }
+set -e
+python3 theory.py   > log.theory
+python3 design1d.py > log.design1d
+python3 gen.py 1 B  > log.gen
+NP=6 ./reacting/Allrun
+NP=6 ./reacting_ifc/Allrun
+NP=6 ./reacting_edc/Allrun
+python3 postprocess.py final > log.postprocess 2>&1

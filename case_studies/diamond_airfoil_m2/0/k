@@ -1,0 +1,18 @@
+FoamFile
+{
+    format ascii;
+    class volScalarField;
+    object k;
+}
+
+dimensions      [0 2 -2 0 0 0 0];
+internalField   uniform 18.0874;
+boundaryField
+{
+    inlet  { type fixedValue; value uniform 18.0874; }
+    outlet { type inletOutlet; inletValue uniform 18.0874; value uniform 18.0874; }
+    top    { type inletOutlet; inletValue uniform 18.0874; value uniform 18.0874; }
+    bottom { type inletOutlet; inletValue uniform 18.0874; value uniform 18.0874; }
+    wedge  { type fixedValue; value uniform 1e-10; }
+    frontAndBack { type empty; }
+}

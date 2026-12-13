@@ -1,0 +1,34 @@
+#!/bin/sh
+# ramjet_m2_diffuser_injection Stage B1: multicomponentFluid cold flow (chemistry off; fuel source table is 0 until 15000)
+#   0 -> 3000 upwind, -> B1END second order (limitedLinear); then the cold state is backed up to
+#   B1cold_<B1END>/ (name must not start with a digit) as the start state of the reacting stages.
+cd "${0%/*}" || exit 1
+. /opt/openfoam13/etc/bashrc
+[ -n "$WM_PROJECT_DIR" ] || { echo "OpenFOAM not sourced"; exit 1; }
+set -e
+NP=${NP:-6}
+B1END=${B1END:-15000}
+CD=system/controlDict; FS=system/fvSchemes
+rm -rf processor* postProcessing VTK constant/polyMesh log.* B1cold_*
+find . -maxdepth 1 -type d -regex "./[0-9.e+-]+" ! -name 0 -exec rm -rf {} +
+foamDictionary -entry chemistry -set off constant/chemistryProperties > /dev/null
+foamDictionary -entry PIMPLE/maxCo -set 0.5 system/fvSolution > /dev/null
+for e in "div(phi,U)" "div(phi,Yi_h)" "div(phi,K)" "div(phid,p)" "div(phi,k)" "div(phi,omega)"; do
+    foamDictionary -entry "divSchemes/$e" -set "Gauss upwind" $FS > /dev/null; done
+blockMesh                > log.blockMesh 2>&1
+checkMesh                > log.checkMesh 2>&1
+grep -q "Mesh OK" log.checkMesh || { echo "checkMesh failed"; exit 1; }
+setFields                > log.setFields 2>&1
+foamDictionary -entry numberOfSubdomains -set $NP system/decomposeParDict > /dev/null
+decomposePar -force      > log.decomposePar 2>&1
+foamDictionary -entry endTime -set 3000 $CD > /dev/null
+mpirun -np $NP foamRun -parallel > log.foamRun.B1a 2>&1
+foamDictionary -entry "divSchemes/div(phi,U)" -set "Gauss limitedLinearV 1" $FS > /dev/null
+for e in "div(phi,Yi_h)" "div(phi,K)" "div(phid,p)"; do
+    foamDictionary -entry "divSchemes/$e" -set "Gauss limitedLinear 1" $FS > /dev/null; done
+foamDictionary -entry endTime -set $B1END $CD > /dev/null
+mpirun -np $NP foamRun -parallel > log.foamRun.B1b 2>&1
+reconstructPar -time $B1END > log.reconstructPar 2>&1
+foamToVTK -time $B1END -noFaceZones -noPointValues > log.foamToVTK 2>&1
+mkdir -p VTK_B1_cold && mv VTK/*_$B1END.vtk VTK_B1_cold/
+cp -r $B1END B1cold_$B1END

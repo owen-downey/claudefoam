@@ -1,0 +1,54 @@
+#!/bin/sh
+# ramjet_m2_diffuser_injection Stage C-IFC (mixing screen / upper bound): infinitely-fast chemistry, ZONE-LIMITED to the
+# combustor (cell zone 'combustor' = downstream of the dump plane) via zoneCombustion.
+#   Why the zone: fuel now enters 65 mm upstream of the step. Unlimited mixed-is-burnt chemistry would burn it at
+#   the spray bars, i.e. a flame in the diffuser that methane at ~540 K cannot have without a flameholder
+#   (autoignition delay >> residence time). The zone stands for 'flame anchored at the dump step'.
+#   Reaction CH4 + 2O2 + 7.52N2 = CO2 + 2H2O + 7.52N2 (N2 matches the case air: required by singleStepCombustion);
+#   C = 1e-5 s (LTS: deltaT = 1); semi-implicit; unity turbulent Lewis number (Sct = Prt = 0.9).
+#   Outlet static pressure: pBack_hot (370 kPa) from design.json -- 500 kPa unstarted the inlet, 440 kPa was marginal.
+#   Start: ../reacting/B1cold_15000; fuel ramps 15000 -> 17000 (fvModels table); averages over AVG0 -> ENDC.
+cd "${0%/*}" || exit 1
+. /opt/openfoam13/etc/bashrc
+[ -n "$WM_PROJECT_DIR" ] || { echo "OpenFOAM not sourced"; exit 1; }
+set -e
+NP=${NP:-6}; T0=15000; ENDC=${ENDC:-46000}; AVG0=${AVG0:-40000}; C=${C:-1e-5}
+rm -rf processor* postProcessing VTK 0 constant system log.*
+find . -maxdepth 1 -type d -regex "./[0-9.e+-]+" -exec rm -rf {} +
+cp -r ../reacting/0 ../reacting/constant ../reacting/system .
+rm -rf constant/polyMesh
+mkdir $T0 && cp -r ../reacting/B1cold_$T0/* $T0/
+# hot back pressure (design.json pBack_hot; 500 kPa unstarted the inlet, see ../reacting_ifc_pb500_unstart)
+PBACK=$(python3 -c "import json; print(json.load(open('../design.json'))['pBack_hot'])")
+for f in 0/p $T0/p; do foamDictionary -entry boundaryField/outlet/value -set "uniform $PBACK" $f > /dev/null; done
+echo "outlet p = $PBACK Pa" > log.pBack
+cat > constant/combustionProperties <<EOD
+FoamFile { format ascii; class dictionary; object combustionProperties; }
+combustionModel zoneCombustion;
+zoneCombustionCoeffs { zones (combustor); }
+EOD
+cat > constant/zoneCombustionProperties <<EOD
+FoamFile { format ascii; class dictionary; object zoneCombustionProperties; }
+combustionModel infinitelyFastChemistry;
+infinitelyFastChemistryCoeffs { semiImplicit yes; C $C; }
+reaction { reaction "CH4 + 2O2 + 7.52N2 = CO2 + 2H2O + 7.52N2"; }
+EOD
+foamDictionary -entry fuel -add CH4 constant/physicalProperties > /dev/null
+foamDictionary -entry chemistry -set off constant/chemistryProperties > /dev/null
+foamDictionary -entry RAS/Sct -set 0.9 constant/thermophysicalTransport > /dev/null
+foamDictionary -entry PIMPLE/maxCo -set 0.2 system/fvSolution > /dev/null
+# second-order convection, set here (not inherited: re-running gen.py resets ../reacting/system to upwind)
+foamDictionary -entry "divSchemes/div(phi,U)" -set "Gauss limitedLinearV 1" system/fvSchemes > /dev/null
+for e in "div(phi,Yi_h)" "div(phi,K)" "div(phid,p)"; do
+    foamDictionary -entry "divSchemes/$e" -set "Gauss limitedLinear 1" system/fvSchemes > /dev/null; done
+foamDictionary -entry endTime -set $ENDC system/controlDict > /dev/null
+sed -i "s|^ *#includeFunc *MachNo *$|&\n    #includeFunc fieldAverage(U, p, T, Ma, CH4, O2, CO2, H2O, N2, prime2Mean=yes, startTime=$AVG0, restartOnRestart=yes)|" system/controlDict
+grep -q fieldAverage system/controlDict || { echo "fieldAverage not added"; exit 1; }
+blockMesh > log.blockMesh 2>&1
+checkMesh > log.checkMesh 2>&1
+grep -q "Mesh OK" log.checkMesh || { echo "checkMesh failed"; exit 1; }
+foamDictionary -entry numberOfSubdomains -set $NP system/decomposeParDict > /dev/null
+decomposePar -force -time $T0 > log.decomposePar 2>&1
+mpirun -np $NP foamRun -parallel > log.foamRun 2>&1
+reconstructPar -time $AVG0: > log.reconstructPar 2>&1
+foamToVTK -time $AVG0: -noFaceZones -noPointValues > log.foamToVTK 2>&1

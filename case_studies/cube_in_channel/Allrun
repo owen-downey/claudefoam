@@ -1,0 +1,18 @@
+#!/bin/bash
+# Mesh, solve (6 MPI ranks), reconstruct, post-process. Rerunnable.
+cd "${0%/*}" || exit 1
+source /opt/openfoam13/etc/bashrc
+set -e -o pipefail
+[ -n "$WM_PROJECT_DIR" ]
+
+rm -rf 0 [1-9]* processor* postProcessing VTK constant/polyMesh log.*
+cp -r 0.orig 0
+
+python3 genMesh.py "$(cat meshFactor)"
+blockMesh            > log.blockMesh 2>&1
+checkMesh            > log.checkMesh 2>&1
+grep -q "Mesh OK" log.checkMesh          # verification gate
+decomposePar         > log.decomposePar 2>&1
+mpirun -np 6 foamRun -solver incompressibleFluid -parallel > log.foamRun 2>&1
+reconstructPar       > log.reconstructPar 2>&1
+rm -rf processor*

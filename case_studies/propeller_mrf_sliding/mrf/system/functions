@@ -1,0 +1,54 @@
+// included inside controlDict functions{}: no FoamFile header
+// thrust / torque on the rotor about the rotation axis (CofR on the axis)
+forcesProp
+{
+    type            forces;
+    libs            ("libforces.so");
+    writeControl    timeStep;
+    writeInterval   1;
+    log             no;
+    patches         (propeller);
+    rho             rhoInf;
+    rhoInf          1.2;
+    CofR            (0 0 0);
+}
+// volumetric flow through inlet and outlet (mass balance)
+flowInlet
+{
+    type            surfaceFieldValue;
+    libs            ("libfieldFunctionObjects.so");
+    writeControl    timeStep;
+    writeInterval   10;
+    log             no;
+    writeFields     no;
+    select          patch;
+    patch           inlet;
+    operation       sum;
+    fields          (phi);
+}
+flowOutlet
+{
+    $flowInlet;
+    patch           outlet;
+}
+// axial velocity and pressure probes upstream / downstream of the disc
+probes
+{
+    type            probes;
+    libs            ("libsampling.so");
+    writeControl    timeStep;
+    writeInterval   10;
+    fields          (p U);
+    probeLocations
+    (
+        (-0.3 0 0.15)
+        ( 0.3 0 0.15)
+        ( 0.6 0 0.15)
+    );
+}
+yPlus
+{
+    type            yPlus;
+    libs            ("libfieldFunctionObjects.so");
+    writeControl    writeTime;
+}

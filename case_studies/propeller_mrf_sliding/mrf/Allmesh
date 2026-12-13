@@ -1,0 +1,13 @@
+#!/bin/bash
+# CAD -> mesh. Run from anywhere. Stops on the first failure; checkMesh is the gate for the solver.
+cd "${0%/*}" || exit 1
+source /opt/openfoam13/etc/bashrc
+set -e -o pipefail
+rm -rf constant/polyMesh 0.orig_tmp log.surfaceCheck log.surfaceFeatures log.blockMesh log.snappyHexMesh log.checkMesh log.checkMesh.all
+for f in constant/geometry/*.stl; do surfaceCheck "$f" >> log.surfaceCheck 2>&1; done
+surfaceFeatures > log.surfaceFeatures 2>&1
+blockMesh        > log.blockMesh 2>&1
+snappyHexMesh -overwrite > log.snappyHexMesh 2>&1
+checkMesh > log.checkMesh 2>&1                                     # the gate
+grep -q "Mesh OK" log.checkMesh
+checkMesh -allGeometry -allTopology > log.checkMesh.all 2>&1 || true   # informational (concave cells etc.)

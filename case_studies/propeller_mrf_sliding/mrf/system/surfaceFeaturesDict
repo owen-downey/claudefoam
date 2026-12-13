@@ -1,0 +1,15 @@
+FoamFile
+{
+    format ascii;
+    class dictionary;
+    object surfaceFeaturesDict;
+}
+
+surfaces
+(
+    "rotatingZone.stl"
+    "propeller.stl"
+);
+includedAngle 150;
+trimFeatures { minElem 10; }
+writeObj no;

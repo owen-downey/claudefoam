@@ -1,0 +1,75 @@
+#!/bin/sh
+# Stage C' : reacting run with INFINITELY-FAST (mixed-is-burnt) chemistry
+#   Template dictionaries: ../reacting (written by ../gen.py B) - same mesh, thermo, BCs, numerics.
+#   Start state: B1cold_15000 = converged cold multicomponentFluid solution (Stage B1, fuel off, T 300-503 K;
+#   copied before any ignition-kernel setFields - ../reacting/15000 now carries the 2000 K kernel).
+#   Changes vs the finite-rate attempts in ../reacting:
+#     combustionModel infinitelyFastChemistry, global step CH4 + 2 O2 (+ 7.52 N2 inert) -> CO2 + 2 H2O
+#     (fuel CH4 in physicalProperties); no ignition kernel, no heater, no Arrhenius chemistry.
+#   Rate:  w_fuel = rho/(deltaT*C) * min(Y_CH4, Y_O2/s).  Under LTS deltaT = 1 (controlDict), so C is
+#     the reaction time constant in seconds: C = 1e-5 s, i.e. ~100x faster than the combustor
+#     residence time (~1-2 ms). Semi-implicit form keeps Y bounded for any local time step.
+#   Fuel ramps 0 -> design flow over 15000 -> 17000 (table in 0/U fuel patch), run to ENDC.
+cd "${0%/*}" || exit 1
+. /opt/openfoam13/etc/bashrc
+[ -n "$WM_PROJECT_DIR" ] || { echo "OpenFOAM not sourced"; exit 1; }
+set -e
+NP=${NP:-6}
+T0=15000
+ENDC=${ENDC:-42000}
+AVG0=${AVG0:-36000}
+C=${C:-1e-5}
+rm -rf processor* postProcessing VTK 0 constant system log.foamRun log.blockMesh log.checkMesh log.decomposePar log.reconstructPar* log.foamToVTK*
+find . -maxdepth 1 -regex "./[0-9.e+-]+" -type d -exec rm -rf {} +
+cp -r ../reacting/0 ../reacting/constant ../reacting/system .
+rm -rf constant/polyMesh
+mkdir $T0 && cp -r B1cold_15000/* $T0/
+
+# --- combustion model: infinitely fast chemistry
+cat > constant/combustionProperties <<EOD
+FoamFile { format ascii; class dictionary; object combustionProperties; }
+combustionModel infinitelyFastChemistry;
+infinitelyFastChemistryCoeffs
+{
+    semiImplicit yes;
+    C            $C;    // [s] under LTS (deltaT = 1)
+}
+reaction
+{
+    // N2 must appear: singleStepCombustion takes the air/fuel ratio (and the 'complete-combustion'
+    // product targets) from it. 7.52 N2 matches the case air, YO2 0.233 / YN2 0.767 (N2/O2 = 3.76 mol).
+    // Without it pure air is mapped to ~77 % products -> element (C, H) conservation violated
+    // (log.foamRun*.noN2_elementError).
+    reaction "CH4 + 2O2 + 7.52N2 = CO2 + 2H2O + 7.52N2";
+}
+EOD
+foamDictionary -entry fuel -set CH4 constant/physicalProperties > /dev/null 2>&1 || \
+    foamDictionary -entry fuel -add CH4 constant/physicalProperties > /dev/null
+foamDictionary -entry chemistry -set off constant/chemistryProperties > /dev/null
+# unity turbulent Lewis number (Sct = Prt): mixed-is-burnt assumes one conserved scalar; with Sct 0.7 / Prt 0.9
+# the thin reacting layer at the dump-step lip reached ~3080 K (> 2480 K stoichiometric T_ad; log.foamRun.Sct07_superadiabatic)
+foamDictionary -entry RAS/Sct -set 0.9 constant/thermophysicalTransport > /dev/null
+cat > constant/fvModels <<EOD
+FoamFile { format ascii; class dictionary; object fvModels; }
+// no heat source / ignition aid needed: infinitely-fast chemistry does not depend on T
+EOD
+# fuel ramp (also in 0/U, re-set here so the restart state carries it)
+foamDictionary -entry boundaryField/fuel/massFlowRate \
+   -set "table ((0 0) (15000 0) (17000 0.00835188) (1e9 0.00835188))" $T0/U > /dev/null
+# numerics as in the last finite-rate run (second order, maxCo 0.2)
+foamDictionary -entry PIMPLE/maxCo -set 0.2 system/fvSolution > /dev/null
+foamDictionary -entry endTime -set $ENDC system/controlDict > /dev/null
+# the reacting field does not settle to a steady state (outlet mdot +-20 %, LTS pseudo-time oscillation):
+# results are reported as iteration averages over AVG0 -> ENDC (fieldAverage: *Mean, *Prime2Mean)
+# NOTE: the OF13 keyword is startTime; the original timeStart was silently ignored, so the first delivery averaged
+# 15000 -> 36000 instead of 30000 -> 36000. Re-averaged 36000 -> 42000 (log.foamRun.36000-42000).
+sed -i "s|^ *#includeFunc *MachNo *$|&\n    #includeFunc    fieldAverage(U, p, T, Ma, CH4, O2, CO2, H2O, N2, prime2Mean=yes, startTime=$AVG0, restartOnRestart=yes)|" system/controlDict
+
+blockMesh                > log.blockMesh 2>&1
+checkMesh                > log.checkMesh 2>&1
+grep -q "Mesh OK" log.checkMesh || { echo "checkMesh failed"; exit 1; }
+foamDictionary -entry numberOfSubdomains -set $NP system/decomposeParDict > /dev/null
+decomposePar -force -time $T0 > log.decomposePar 2>&1
+mpirun -np $NP foamRun -parallel > log.foamRun 2>&1
+reconstructPar -time $AVG0: > log.reconstructPar 2>&1
+foamToVTK -time $AVG0: -noFaceZones -noPointValues > log.foamToVTK 2>&1

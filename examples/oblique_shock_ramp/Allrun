@@ -1,0 +1,56 @@
+#!/bin/sh
+#------------------------------------------------------------------------------
+# Inviscid Mach 2.5 flow over a 15 deg compression ramp (OpenFOAM 13, shockFluid)
+#
+#   blockMesh -> checkMesh (gate) -> foamRun -> postprocess.py (verify vs exact theory)
+#
+# Usage:  ./Allrun [n]     n = cells per 25 mm (default 14 -> 12 348 cells);
+#                          errors scale ~1/n, run time ~n^3 (see study/README.md)
+#         NP=4 ./Allrun    MPI ranks (default: physical cores, at most 6; NP=1 for serial)
+# Exit status is non-zero if any step or any verification check fails.
+#------------------------------------------------------------------------------
+cd "${0%/*}" || exit 1
+[ -n "$WM_PROJECT_DIR" ] || . /opt/openfoam13/etc/bashrc 2>/dev/null
+[ -n "$WM_PROJECT_DIR" ] || { echo "OpenFOAM 13 not found: source its etc/bashrc first" >&2; exit 1; }
+. "$WM_PROJECT_DIR/bin/tools/RunFunctions"
+set -e
+start=$(date +%s.%N)
+
+./Allclean
+
+if [ -n "$1" ]
+then
+    # Uniform resolution: nU = n (approach), nR = 8n (ramp), ny = 7n (height)
+    foamDictionary -entry nU -set "$1"         system/blockMeshDict > /dev/null
+    foamDictionary -entry nR -set $((8 * $1))  system/blockMeshDict > /dev/null
+    foamDictionary -entry ny -set $((7 * $1))  system/blockMeshDict > /dev/null
+fi
+
+runApplication blockMesh
+runApplication checkMesh
+grep -q "^Mesh OK" log.checkMesh || { echo "checkMesh failed: see log.checkMesh" >&2; exit 1; }
+
+# MPI ranks = physical cores (not hardware threads), capped at the 6 the study tested
+cores=$(lscpu -p=core,socket 2>/dev/null | grep -v '^#' | sort -u | wc -l)
+NP=${NP:-$(( cores > 6 ? 6 : (cores < 1 ? 1 : cores) ))}
+
+if [ "$NP" -gt 1 ]
+then
+    foamDictionary -entry numberOfSubdomains -set "$NP" system/decomposeParDict > /dev/null
+    runApplication decomposePar -force
+    runParallel foamRun
+    runApplication reconstructPar
+    rm -rf processor*
+else
+    runApplication foamRun
+fi
+
+# Verification against the exact oblique-shock solution (exit 1 if a check fails)
+status=0
+python3 postprocess.py . > log.postprocess 2>&1 || status=$?
+cat log.postprocess
+
+awk -v s="$start" -v e="$(date +%s.%N)" 'BEGIN { printf "Allrun wall time: %.1f s\n", e - s }'
+exit $status
+
+#------------------------------------------------------------------------------

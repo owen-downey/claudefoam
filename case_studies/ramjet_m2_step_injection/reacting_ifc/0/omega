@@ -1,0 +1,19 @@
+FoamFile
+{
+    format ascii;
+    class volScalarField;
+    object omega;
+}
+
+dimensions      [0 0 -1 0 0 0 0];
+internalField   uniform 115267;
+boundaryField
+{
+    inlet        { type fixedValue; value uniform 115267; }
+    slipTop      { type zeroGradient; }
+    wall         { type omegaWallFunction; value uniform 115267; }
+    fuel         { type inletOutlet; inletValue uniform 333.0; value uniform 333.0; }
+    outlet       { type inletOutlet; inletValue uniform 115267; value uniform 115267; }
+    symmetry     { type symmetryPlane; }
+    frontAndBack { type empty; }
+}

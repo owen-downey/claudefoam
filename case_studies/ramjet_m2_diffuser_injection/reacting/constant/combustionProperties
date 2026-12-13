@@ -1,0 +1,12 @@
+FoamFile
+{
+    format ascii;
+    class dictionary;
+    object combustionProperties;
+}
+
+combustionModel EDC;
+    EDCCoeffs
+    {
+        version v2005;
+    }

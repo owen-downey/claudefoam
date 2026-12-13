@@ -1,0 +1,70 @@
+FoamFile
+{
+    format ascii;
+    class dictionary;
+    object controlDict;
+}
+
+solver          multicomponentFluid;
+startFrom       latestTime;
+startTime       0;
+stopAt          endTime;
+endTime         6000;
+deltaT          1;
+writeControl    timeStep;
+writeInterval   500;
+purgeWrite      4;
+writeFormat     binary;
+writePrecision  8;
+timeFormat      general;
+timePrecision   8;
+runTimeModifiable true;
+functions
+{
+    #includeFunc MachNo
+    
+    mdot_inlet
+    {
+        type            surfaceFieldValue;
+        libs            ("libfieldFunctionObjects.so");
+        writeControl    timeStep;
+        writeInterval   50;
+        log             false;
+        writeFields     false;
+        select          patch;
+        patch           inlet;
+        operation       sum;
+        fields          (phi);
+    }
+    mdot_outlet
+    {
+        type            surfaceFieldValue;
+        libs            ("libfieldFunctionObjects.so");
+        writeControl    timeStep;
+        writeInterval   50;
+        log             false;
+        writeFields     false;
+        select          patch;
+        patch           outlet;
+        operation       sum;
+        fields          (phi);
+    }
+    fieldMax
+    {
+        type            volFieldValue;
+        libs            ("libfieldFunctionObjects.so");
+        writeControl    timeStep;
+        writeInterval   50;
+        log             false;
+        writeFields     false;
+        cellZone        all;
+        operation       max;
+        fields          (T p);
+    }
+    fieldMin
+    {
+        $fieldMax;
+        operation       min;
+    }
+}
+

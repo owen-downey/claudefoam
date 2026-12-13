@@ -1,0 +1,212 @@
+{
+  "freestream": {
+    "M": 2.0,
+    "T": 300.0,
+    "p": 101325.0,
+    "U": 694.4379021914054,
+    "rho": 1.176624281484062,
+    "p0": 792812.3017003254,
+    "T0": 540.0
+  },
+  "theory": {
+    "beta1_deg": 39.31393184481887,
+    "reflected_shock_angle_to_x_deg": 39.38404168280175,
+    "p1_over_pinf": 1.706578604000033,
+    "p2_over_pinf": 2.8031905443016165,
+    "M_throat": 1.2848893211629424,
+    "recovery_after_oblique": 0.9725111092402547,
+    "recovery_critical_ideal": 0.9549109198790794
+  },
+  "measured_shock_angles": {
+    "A": {
+      "shock1": 39.533489805591294,
+      "shock2": 40.09628814683987
+    },
+    "B1": {
+      "shock1": 39.146584899381224,
+      "shock2": 40.20826586872178
+    }
+  },
+  "plateaus": {
+    "A": {
+      "p_wall_ramp_mid_over_pinf": 1.6868021323600244,
+      "p_cl_after_reflection_over_pinf": 3.2424668050563246,
+      "Ma_cl_isolator": 1.1758471794252754
+    },
+    "B1": {
+      "p_wall_ramp_mid_over_pinf": 1.712007818436346,
+      "p_cl_after_reflection_over_pinf": 3.2360866456165676,
+      "Ma_cl_isolator": 1.1891752479988953
+    }
+  },
+  "runs": {
+    "A": {
+      "time": 45000,
+      "mdot_inlet": 0.4084729278648425,
+      "mdot_outlet": 0.4270690930684901,
+      "x_terminal_shock": 0.23507236581381552,
+      "x_shock_train_start": 0.236024,
+      "shock_frac_of_diffuser": 0.42336662862339114,
+      "rec_isolator_end": 0.9567466246842369,
+      "rec_diffuser_exit": 0.8624446188981132,
+      "rec_outlet": 0.7622230393259555,
+      "Ma_isolator_end": 1.2196322530508357,
+      "T_max": 534.1098022460938,
+      "p_max": 501021.84375,
+      "T0_outlet": 536.250899750668,
+      "T_outlet": 508.7208327427758,
+      "Ma_outlet": 0.4885344078075606
+    },
+    "B1": {
+      "time": 15000,
+      "mdot_inlet": 0.406930416890007,
+      "mdot_outlet": 0.47446260962504144,
+      "x_terminal_shock": 0.24340060609664393,
+      "x_shock_train_start": 0.243524,
+      "shock_frac_of_diffuser": 0.4650078300375332,
+      "rec_isolator_end": 0.956952955029486,
+      "rec_diffuser_exit": 0.8607793815652515,
+      "rec_outlet": 0.7237253544303646,
+      "Ma_isolator_end": 1.238530437896991,
+      "T_max": 503.0906982421875,
+      "p_max": 532833.375,
+      "T0_outlet": 517.3811753299054,
+      "T_outlet": 498.04496082290376,
+      "Ma_outlet": 0.4319973959707962
+    },
+    "C": {
+      "time": 42000,
+      "mdot_inlet": 0.4069304474075849,
+      "mdot_outlet": 0.41663543809159004,
+      "x_terminal_shock": 0.21746367507564887,
+      "x_shock_train_start": 0.216024,
+      "shock_frac_of_diffuser": 0.33532317493255787,
+      "rec_isolator_end": 0.9589784298792488,
+      "rec_diffuser_exit": 0.8535526719803372,
+      "rec_outlet": 0.7746630765866503,
+      "Ma_isolator_end": 1.2456862656284808,
+      "T_max": 1211.0078125,
+      "p_max": 503647.21875,
+      "T0_outlet": 822.0389114922714,
+      "T_outlet": 793.9107591499597,
+      "Ma_outlet": 0.5503765292704651
+    }
+  },
+  "finite_rate_EDC_attempt": {
+    "note": "EDC v2005 + Westbrook-Dryer one-step CH4, 10 kW step-corner heater 15000-22000; flame blew out ~18500-19000 (see reacting/log.foamRun*); fields are a cold, unburnt fuel-air flow",
+    "iteration": 32000,
+    "T_max": 539.890869140625,
+    "Y_CO2_max": 1.2350204997346736e-05,
+    "CH4_outlet_flux": 0.011192003722484096,
+    "summary": {
+      "time": 32000,
+      "mdot_inlet": 0.4069304474075849,
+      "mdot_outlet": 0.41074601585799897,
+      "x_terminal_shock": 0.24374428633340559,
+      "x_shock_train_start": 0.244774,
+      "shock_frac_of_diffuser": 0.46672623122134144,
+      "rec_isolator_end": 0.9586780380732539,
+      "rec_diffuser_exit": 0.8924544251445559,
+      "rec_outlet": 0.7950220391198626,
+      "Ma_isolator_end": 1.2453090277627237,
+      "T_max": 539.890869140625,
+      "p_max": 520907.78125,
+      "T0_outlet": 528.6663034375326,
+      "T_outlet": 496.5351692442662,
+      "Ma_outlet": 0.5619925810009855
+    }
+  },
+  "reacting": {
+    "model": "infinitelyFastChemistry (mixed-is-burnt), CH4 + 2 O2 -> CO2 + 2 H2O, unity turbulent Lewis number",
+    "unsteadiness": {
+      "window": [
+        36000,
+        42000
+      ],
+      "note": "solution oscillates in LTS pseudo-time; reported fields are iteration averages over the window",
+      "mdot_outlet_mean": 0.4445143910166667,
+      "mdot_outlet_std": 0.08182076539623122,
+      "T_max_mean": 2061.262966166667,
+      "T_max_std": 262.6595021070416,
+      "p_max_mean": 625949.13845,
+      "p_max_std": 106425.12587311424,
+      "p_rms_outlet_column_mean": 752.2496337890625,
+      "T_rms_max": 430.0149841308594,
+      "snapshots": [
+        {
+          "iteration": 40500,
+          "eta_exit": 0.35283641036772706,
+          "x_terminal_shock": 0.20727886759610212,
+          "rec_isolator_end": 0.958948215068998,
+          "rec_diffuser_exit": 0.8197825483142926,
+          "rec_outlet": 0.8229062797088837,
+          "T0_outlet": 739.196159177544,
+          "mdot_outlet": 0.4930991636138694
+        },
+        {
+          "iteration": 41000,
+          "eta_exit": 0.44459151804112773,
+          "x_terminal_shock": 0.20975743722472223,
+          "rec_isolator_end": 0.9592947743976713,
+          "rec_diffuser_exit": 0.819036963970035,
+          "rec_outlet": 0.8344259331445255,
+          "T0_outlet": 800.2500002875067,
+          "mdot_outlet": 0.4300646948573439
+        },
+        {
+          "iteration": 41500,
+          "eta_exit": 0.47228908867947517,
+          "x_terminal_shock": 0.22007272243996398,
+          "rec_isolator_end": 0.9589573273244617,
+          "rec_diffuser_exit": 0.8708762004491707,
+          "rec_outlet": 0.7204810914724197,
+          "T0_outlet": 1139.306665127706,
+          "mdot_outlet": 0.2845512151823469
+        },
+        {
+          "iteration": 42000,
+          "eta_exit": 0.23878837154881072,
+          "x_terminal_shock": 0.21748149447706905,
+          "rec_isolator_end": 0.9590972326011615,
+          "rec_diffuser_exit": 0.9135242321756567,
+          "rec_outlet": 0.8005180837912821,
+          "T0_outlet": 684.0725711605568,
+          "mdot_outlet": 0.5515706600401631
+        }
+      ]
+    },
+    "iteration": 42000,
+    "mdot_air": 0.4085462488506309,
+    "mdot_fuel": 0.008351882468262059,
+    "phi_global": 0.35,
+    "combustion_efficiency_exit_plane_C_in_CO2": 0.295784073089778,
+    "combustion_efficiency_note": "mixing-limited (chemistry infinitely fast): fraction of exit carbon that is burnt; average field, snapshots in unsteadiness.snapshots",
+    "T_max": 1211.0078125,
+    "T0_combustor_exit_massavg": 822.0389114922714,
+    "T_combustor_exit_massavg": 793.9107591499597,
+    "T_ad_complete_combustion_ref": 1367.2855963122238,
+    "T0_rise_actual": 282.0389114922714,
+    "T0_rise_complete": 827.2855963122238,
+    "heat_release_fraction_from_T0": 0.3409208533903058,
+    "convergence_status": "UNCONVERGED / oscillating: exit-plane and thrust numbers are indicative only",
+    "element_balance_out_over_in": {
+      "C": 4.0240144731289815,
+      "H": 4.019089415763165,
+      "O": 0.9348395936906376,
+      "note": "NOT closed: LTS pseudo-time run is not converged (fuel still accumulating in the step recirculation zone); local element conservation verified separately (Z_C = Z_H = Z_N2 within 0.01)"
+    },
+    "sumY_min": 0.9999998807907104,
+    "sumY_max": 1.0000001192092896,
+    "mass_balance_out_over_in": 0.9993698862921936,
+    "p0_combustor_exit_over_p0inf": 0.7746630765866503,
+    "gamma_exit": 1.230577316254026,
+    "R_exit": 306.7280126549032,
+    "ideal_nozzle": {
+      "note": "INDICATIVE ONLY (unconverged reacting field). 1-D isentropic nozzle from combustor-exit mass-averaged p0, T0, full expansion to p_inf; internal flow path only (no external/cowl drag); not computed by CFD",
+      "V_exit": 878.1704629544537,
+      "net_thrust_N_per_m_span_full_model": 16433.387110424643,
+      "specific_thrust_N_s_per_kg_air": 201.12027899726078,
+      "Isp_fuel_s": 1003.210433954392
+    }
+  }
+}

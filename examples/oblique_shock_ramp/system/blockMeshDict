@@ -1,0 +1,85 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+  =========                 |
+  \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox
+   \\    /   O peration     | Website:  https://openfoam.org
+    \\  /    A nd           | Version:  13
+     \\/     M anipulation  |
+\*---------------------------------------------------------------------------*/
+FoamFile
+{
+    format      ascii;
+    class       dictionary;
+    location    "system";
+    object      blockMeshDict;
+}
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+// Inviscid Mach 2.5 flow over a 15 deg compression ramp (2-D, one cell in z).
+//
+//   3 -------------- 4 -------------------------------- 5   y = H   (top: symmetryPlane)
+//   |                |                          ____----2
+//   | inlet          |                  ____----        |   outlet
+//   |                |          ____----   ramp         |
+//   0 -------------- 1 ----------                           y = 0   (ramp: slip wall)
+//  x = x0           x = 0                               x = L
+//
+// Uniform spacing h = -x0/nU = L/nR (vertical: H/ny upstream, shrinking over the ramp).
+// Resolution is set by ./Allrun <n>:  nU = n, nR = 8n, ny = 7n  (63 n^2 cells; default n = 14).
+
+x0      -0.025;         // inlet position: 25 mm approach upstream of the corner [m]
+L       0.2;            // ramp length in x [m]
+yR      0.0535898385;   // ramp end height = L tan(15 deg) [m]
+H       0.175;          // domain height: shock (beta ~ 37 deg) exits through the outlet
+dz      0.01;           // span of the single 2-D cell layer [m]
+
+nU      14;             // n = 14: 12 348 cells, the coarsest mesh that meets every
+nR      112;            // accuracy tolerance (study/README.md)
+ny      98;
+
+convertToMeters 1;
+
+vertices
+(
+    ($x0  0    0)  (0  0  0)  ($L  $yR  0)
+    ($x0  $H   0)  (0  $H 0)  ($L  $H   0)
+    ($x0  0  $dz)  (0  0 $dz) ($L  $yR $dz)
+    ($x0  $H $dz)  (0  $H $dz) ($L $H  $dz)
+);
+
+blocks
+(
+    hex (0 1 4 3 6 7 10 9)  ($nU $ny 1) simpleGrading (1 1 1)
+    hex (1 2 5 4 7 8 11 10) ($nR $ny 1) simpleGrading (1 1 1)
+);
+
+boundary
+(
+    inlet
+    {
+        type patch;
+        faces ((0 6 9 3));
+    }
+    outlet
+    {
+        type patch;
+        faces ((2 5 11 8));
+    }
+    top
+    {
+        type symmetryPlane;
+        faces ((3 9 10 4) (4 10 11 5));
+    }
+    ramp
+    {
+        type wall;
+        faces ((0 1 7 6) (1 2 8 7));
+    }
+    frontAndBack
+    {
+        type empty;
+        faces ((0 3 4 1) (1 4 5 2) (6 7 10 9) (7 8 11 10));
+    }
+);
+
+
+// ************************************************************************* //

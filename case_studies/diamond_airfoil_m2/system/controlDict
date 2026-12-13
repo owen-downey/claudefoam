@@ -1,0 +1,22 @@
+FoamFile
+{
+    format ascii;
+    class dictionary;
+    object controlDict;
+}
+
+application     foamRun;
+solver          shockFluid;
+startFrom       startTime;
+startTime       0;
+stopAt          endTime;
+endTime         4000;       // LTS pseudo-time: 1 per iteration
+deltaT          1;
+writeControl    timeStep;
+writeInterval   1000;
+purgeWrite      3;
+writeFormat     binary;
+writePrecision  10;
+timeFormat      general;
+timePrecision   8;
+runTimeModifiable true;

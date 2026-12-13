@@ -1,0 +1,22 @@
+FoamFile
+{
+    format ascii;
+    class volScalarField;
+    object k;
+}
+
+dimensions      [0 2 -2 0 0 0 0];
+internalField   uniform 18.0841;
+boundaryField
+{
+    inlet        { type fixedValue; value uniform 18.0841; }
+    slipTop      { type zeroGradient; }
+    wall         { type kqRWallFunction; value uniform 18.0841; }
+    outlet       { type inletOutlet; inletValue uniform 18.0841; value uniform 18.0841; }
+    symmetry     { type symmetryPlane; }
+    frontAndBack { type empty; }
+}
+sources
+{
+    fuelBars { type internal; }
+}

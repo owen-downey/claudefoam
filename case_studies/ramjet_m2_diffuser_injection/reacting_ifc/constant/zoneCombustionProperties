@@ -1,0 +1,4 @@
+FoamFile { format ascii; class dictionary; object zoneCombustionProperties; }
+combustionModel infinitelyFastChemistry;
+infinitelyFastChemistryCoeffs { semiImplicit yes; C 1e-5; }
+reaction { reaction "CH4 + 2O2 + 7.52N2 = CO2 + 2H2O + 7.52N2"; }

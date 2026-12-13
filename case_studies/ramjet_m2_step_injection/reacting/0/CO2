@@ -1,0 +1,19 @@
+FoamFile
+{
+    format ascii;
+    class volScalarField;
+    object CO2;
+}
+
+dimensions      [0 0 0 0 0 0 0];
+internalField   uniform 0;
+boundaryField
+{
+    inlet        { type fixedValue; value uniform 0; }
+    slipTop      { type zeroGradient; }
+    wall         { type zeroGradient; }
+    fuel         { type inletOutlet; inletValue uniform 0; value uniform 0; }
+    outlet       { type inletOutlet; inletValue uniform 0; value uniform 0; }
+    symmetry     { type symmetryPlane; }
+    frontAndBack { type empty; }
+}

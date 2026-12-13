@@ -1,0 +1,71 @@
+FoamFile
+{
+    format      ascii;
+    class       dictionary;
+    object      controlDict;
+}
+
+solver          incompressibleFluid;
+startFrom       startTime;
+startTime       0;
+stopAt          endTime;
+endTime         600;
+deltaT          1;
+writeControl    timeStep;
+writeInterval   100;
+purgeWrite      2;
+writeFormat     binary;
+writePrecision  8;
+writeCompression off;
+timeFormat      general;
+timePrecision   6;
+runTimeModifiable true;
+
+functions
+{
+    forceCoeffs
+    {
+        #includeEtc "caseDicts/functions/forces/forceCoeffsIncompressible.cfg"
+        patches         (cube);
+        rhoInf          1.2;
+        magUInf         10;
+        lRef            0.1;
+        Aref            0.01;
+        CofR            (0 0 0);
+        liftDir         (0 1 0);
+        dragDir         (1 0 0);
+        pitchAxis       (0 0 1);
+        writeInterval   5;
+    }
+    forcesCube
+    {
+        #includeEtc "caseDicts/functions/forces/forcesIncompressible.cfg"
+        patches         (cube);
+        rhoInf          1.2;
+        CofR            (0 0 0);
+        writeInterval   5;
+    }
+    forcesFloor
+    {
+        $forcesCube;
+        patches         (floor);
+    }
+    pInlet
+    {
+        type            surfaceFieldValue;
+        libs            ("libfieldFunctionObjects.so");
+        select          patch;
+        patch           inlet;
+        operation       areaAverage;
+        fields          (p);
+        writeFields     false;
+        writeControl    timeStep;
+        writeInterval   5;
+    }
+    pOutlet
+    {
+        $pInlet;
+        patch           outlet;
+    }
+    #includeFunc yPlus
+}

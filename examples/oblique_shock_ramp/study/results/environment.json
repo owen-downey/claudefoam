@@ -1,0 +1,5 @@
+{
+ "cpu": "AMD Ryzen 5 PRO 8540U w/ Radeon 740M Graphics",
+ "physical_cores": 6,
+ "openfoam": "13"
+}

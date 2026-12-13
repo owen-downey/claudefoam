@@ -1,0 +1,17 @@
+FoamFile
+{
+    format ascii;
+    class dictionary;
+    object fvModels;
+}
+
+stepHeater
+{
+    type            heatSource;
+    cellZone
+    {
+        type        box;
+        box         (0.350399 0.047 -1) (0.390399 0.08 1);
+    }
+    Q               table ((0 0) (15000 0) (15050 1.0e4) (20000 1.0e4) (22000 0) (1e9 0));  // W per 0.01 m slab
+}

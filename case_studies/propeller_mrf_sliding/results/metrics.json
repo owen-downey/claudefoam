@@ -1,0 +1,215 @@
+{
+ "operating_point": {
+  "Uinf": 10.0,
+  "rpm": 2000.0,
+  "D": 0.4,
+  "rho": 1.2,
+  "J": 0.7499999999999999,
+  "tip_speed": 41.88790204786392,
+  "tip_mach": 0.12555400738292888,
+  "Re_c075": 102863.53925563919
+ },
+ "mrf": {
+  "iterations": 1000,
+  "thrust_N": 5.340871708684,
+  "thrust_std_last10pct": 0.0007520533192767186,
+  "thrust_range": [
+   5.339365244800001,
+   5.3420908591
+  ],
+  "torque_Nm": 0.3850576214174,
+  "torque_std_last10pct": 5.571545719714996e-06,
+  "power_W": 80.64627964357759,
+  "KT": 0.15647085084035153,
+  "KQ": 0.028202462506157218,
+  "eta": 0.6622589079481896,
+  "thrust_pressure_part": 5.38307062,
+  "thrust_viscous_part": -0.0425986577,
+  "side_force_N": [
+   -0.010395318953,
+   0.01778077776
+  ],
+  "inlet_flow_m3s": -78.4,
+  "outlet_flow_m3s": 78.4000014,
+  "mass_imbalance_pct": 1.7857142703301364e-06,
+  "final_initial_residuals": {
+   "Ux": 5.3463782e-05,
+   "Uy": 0.0005026229,
+   "Uz": 0.00050506529,
+   "p": 0.00018793477,
+   "omega": 1.5567505e-06,
+   "k": 8.4843179e-05
+  },
+  "model": "MRF frozen rotor (steady, absolute-velocity formulation), kOmegaSST + wall functions",
+  "confidence": "indicative",
+  "radial_loading_pressure_integral_N": 5.381921227716997
+ },
+ "sliding": {
+  "time_s": 0.14999994,
+  "revolutions": 4.999998,
+  "steps": 1801,
+  "thrust_N_lastrev_mean": 5.134433934847369,
+  "thrust_N_lastrev_std": 0.0032125652377509146,
+  "thrust_N_lastrev_range": [
+   5.1268556208,
+   5.1395923084
+  ],
+  "torque_Nm_lastrev_mean": 0.36651587098060945,
+  "torque_Nm_lastrev_std": 0.0002146191850097802,
+  "power_W": 76.76290451311648,
+  "KT": 0.1504228691849815,
+  "KQ": 0.026844424144087598,
+  "eta": 0.6688691585360803,
+  "per_revolution_means_T_Q": [
+   [
+    1,
+    5.141317233991945,
+    0.36821739586761104
+   ],
+   [
+    2,
+    5.132418066123611,
+    0.36646532777749996
+   ],
+   [
+    3,
+    5.1343111326975,
+    0.36651296063186106
+   ],
+   [
+    4,
+    5.134498037898611,
+    0.36651889079088895
+   ]
+  ],
+  "dominant_thrust_fluctuation_Hz": 132.96930769196496,
+  "blade_passing_Hz": 100.0,
+  "side_force_lastrev_mean_N": [
+   -0.0004170348698351004,
+   1.9397969085882583e-06
+  ],
+  "inlet_flow_m3s": -78.4,
+  "outlet_flow_m3s": 78.4,
+  "mass_imbalance_pct": 0.0,
+  "model": "transient sliding mesh (solidBody rotation + nonConformal couple), 1 deg/step, Euler, kOmegaSST + wall functions",
+  "confidence": "indicative"
+ },
+ "bemt_reference": {
+  "T": 4.970533645206688,
+  "Q": 0.3217196102897288,
+  "P": 67.38079761346555,
+  "KT": 0.14562110288691466,
+  "KQ": 0.023563448019267238,
+  "eta": 0.737678065748121,
+  "CT_disc": 0.6592374995326845,
+  "eta_ideal": 0.8740823491360629,
+  "U_far_wake": 12.881139311150564
+ },
+ "checks": [
+  {
+   "stage": "mrf",
+   "check": "surface-integrated pressure thrust matches forces FO (< 0.5 %)",
+   "ok": true,
+   "value": [
+    5.381921227716997,
+    5.38307062
+   ]
+  },
+  {
+   "stage": "mrf",
+   "check": "thrust positive (propeller pushes air to +x)",
+   "ok": true,
+   "value": 5.340871708684
+  },
+  {
+   "stage": "mrf",
+   "check": "torque positive (fluid opposes +omega)",
+   "ok": true,
+   "value": 0.3850576214174
+  },
+  {
+   "stage": "mrf",
+   "check": "eta below actuator-disc ideal efficiency",
+   "ok": true,
+   "value": [
+    0.6622589079481896,
+    0.8669114910296356
+   ]
+  },
+  {
+   "stage": "mrf",
+   "check": "inlet/outlet volume balance < 0.1 %",
+   "ok": true,
+   "value": 1.7857142703301364e-06
+  },
+  {
+   "stage": "mrf",
+   "check": "thrust within +-35 % of BEMT (model polar, indicative)",
+   "ok": true,
+   "value": 1.074506700871937
+  },
+  {
+   "stage": "mrf",
+   "check": "torque within +-35 % of BEMT (model polar, indicative)",
+   "ok": true,
+   "value": 1.196873330384279
+  },
+  {
+   "stage": "mrf",
+   "check": "net side force small vs thrust (3-fold symmetry) < 5 %",
+   "ok": true,
+   "value": 0.0038564061380458124
+  },
+  {
+   "stage": "sliding",
+   "check": "thrust positive (propeller pushes air to +x)",
+   "ok": true,
+   "value": 5.134433934847369
+  },
+  {
+   "stage": "sliding",
+   "check": "torque positive (fluid opposes +omega)",
+   "ok": true,
+   "value": 0.36651587098060945
+  },
+  {
+   "stage": "sliding",
+   "check": "eta below actuator-disc ideal efficiency",
+   "ok": true,
+   "value": [
+    0.6688691585360803,
+    0.8708812426474944
+   ]
+  },
+  {
+   "stage": "sliding",
+   "check": "inlet/outlet volume balance < 0.1 %",
+   "ok": true,
+   "value": 0.0
+  },
+  {
+   "stage": "sliding",
+   "check": "thrust within +-35 % of BEMT (model polar, indicative)",
+   "ok": true,
+   "value": 1.0329743849131245
+  },
+  {
+   "stage": "sliding",
+   "check": "torque within +-35 % of BEMT (model polar, indicative)",
+   "ok": true,
+   "value": 1.1392400688616364
+  },
+  {
+   "stage": "sliding",
+   "check": "net side force small vs thrust (3-fold symmetry) < 5 %",
+   "ok": true,
+   "value": 8.122402323030277e-05
+  },
+  {
+   "stage": "both",
+   "check": "sliding-mesh mean thrust within 10 % of MRF",
+   "ok": true,
+   "value": 0.9613475505316906
+  }
+ ]
+}
