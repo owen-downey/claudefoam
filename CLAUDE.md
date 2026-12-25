@@ -1,10 +1,13 @@
 # OpenFOAM 13 CFD Workspace Rules
 
 These rules apply to every simulation run from this repository. The repository root is the workspace.
+New here? Follow "Run the workflow" in `README.md` first (install check, skills, quick-start example).
 
-1. **Environment:** Always source OpenFOAM 13 (`source /opt/openfoam13/etc/bashrc`) before executing OpenFOAM binaries. Verify `$WM_PROJECT_DIR` is non-empty.
-2. **Case Isolation:** Never run solvers in the repository root. Create a dedicated subdirectory `cases/<case_name>/` for every simulation (`cases/` is git-ignored; promote finished, verified work to `examples/` or `case_studies/`).
+1. **Environment:** Run `source /opt/openfoam13/etc/bashrc` in the same command as any OpenFOAM binary, and check that `$WM_PROJECT_DIR` is non-empty. Do not rely on `source ~/.bashrc`: on many systems it returns early in non-interactive shells, so OpenFOAM is never loaded.
+2. **Case Isolation:** Never run solvers in the repository root. Create a dedicated subdirectory `cases/<case_name>/` for every simulation (`cases/` is git-ignored; promote finished, verified work to `examples/` or `case_studies/`). Runs that belong to a study go in `cases/<study>/runs/<case_name>/`.
 3. **OpenFOAM 13 Conventions:** Use `foamRun` with the appropriate `-solver` module (`incompressibleFluid`, `fluid`, `shockFluid`, `multicomponentFluid`, `multiphaseEuler`, etc.) rather than deprecated legacy solver names unless a specialized utility requires them.
-4. **Verification Gate:** Never run a solver until `checkMesh` succeeds with zero fatal mesh errors.
+4. **Verification Gate:** Never run a solver until `checkMesh` succeeds with zero fatal mesh errors. Only two failures count as non-fatal, each within the limits its skill sets: wall-layer aspect ratio (`cfd-hypersonic-aerothermo` section 4) and a few skewed faces on a split sliding-mesh interface (`cfd-mesh-quality` step 3).
 5. **Reproducibility:** Maintain an executable `Allrun` script and a `<case_name>.foam` file in every case directory, and log every command (`log.blockMesh`, `log.snappyHexMesh`, `log.foamRun`).
 6. **Verification before reporting:** Compare every reported number with an independent reference (exact solution, theory, correlation or measured data) and state its mesh and iterative convergence. Results go in `<case>/results/` (`README.md`, `metrics.json`, figures).
+7. **Progress Updates:** Before you start, tell the user in a sentence or two what you plan to do. While you work, give a short update whenever you start a major new part of the work, change your plan, or launch something slow. For a solver run, include the expected finish time, measured from the pilot's time per iteration. If a run goes past that time, find out why and give a new estimate.
+8. **Run Time:** Check the machine first (`lscpu`, `free -g`); the case studies assume 6 physical cores and 14 GB of RAM. Run independent slow steps (post-processing of separate cases, plots, checks) at the same time, but keep all running jobs, solvers included, within the physical cores and memory. Save time through parallel work and earlier stopping once monitored quantities level off, never by skipping a mesh, convergence or plausibility check.

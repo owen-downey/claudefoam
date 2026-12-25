@@ -13,7 +13,9 @@ and six case studies from supersonic aerodynamics to a reacting ramjet and a rot
   <img src="examples/oblique_shock_ramp/results/pressure_field.png" width="80%" alt="Converged pressure field of Mach 2.5 flow over a 15 degree ramp, with the exact oblique-shock line overlaid">
 </p>
 
-## Quick start: a verified example in 6 seconds
+**New here, or an AI agent?** Go to [Run the workflow](#run-the-workflow).
+
+## Quick start: a verified example in seconds
 
 ```bash
 source /opt/openfoam13/etc/bashrc
@@ -45,12 +47,100 @@ the physics behind the numbers: why a 2nd-order scheme converges only at first o
 first-order upwind gets the pressure jump exactly right but the shock angle wrong, and why the binding
 error is an *entropy layer* along the wall rather than the shock itself.
 
+## Run the workflow
+
+Written for a new user and for an AI agent working in a fresh clone. Run every command from the repository root.
+
+### 1. Install the prerequisites
+
+| Needed for | Software |
+|---|---|
+| Everything | OpenFOAM 13 from [openfoam.org](https://openfoam.org/download/) in `/opt/openfoam13`, Python 3 with NumPy and Matplotlib |
+| Running the skills | [Claude Code](https://docs.claude.com/en/docs/claude-code/overview) |
+| Most case studies | Python VTK (`python3-vtk9`) |
+| CAD import, propeller case | SciPy, gmsh (with OpenCASCADE), ParaView (`pvbatch`) |
+
+On Ubuntu 24.04 (CI uses the same steps, without the optional last line):
+
+```bash
+sudo sh -c "wget -qO - https://dl.openfoam.org/gpg.key > /etc/apt/trusted.gpg.d/openfoam.asc"
+sudo add-apt-repository -y http://dl.openfoam.org/ubuntu
+sudo apt-get update
+sudo apt-get install -y openfoam13 python3-numpy python3-matplotlib
+sudo apt-get install -y python3-scipy python3-vtk9 gmsh paraview   # optional: case studies and CAD
+```
+
+### 2. Clone and install the skills
+
+```bash
+git clone https://github.com/owen-downey/claudefoam.git
+cd claudefoam
+mkdir -p ~/.claude/skills
+cp -r skills/cfd-* ~/.claude/skills/     # overwrites older copies of the same skills; repeat after each git pull
+```
+
+The copy is required: Claude Code does not load skills from `skills/`, and some scripts call helpers in
+`~/.claude/skills/`.
+
+### 3. Check the installation
+
+```bash
+source /opt/openfoam13/etc/bashrc
+echo "$WM_PROJECT_DIR"                   # must not be empty
+python3 -m unittest discover -s tests    # must end with OK
+examples/oblique_shock_ramp/Allrun       # all checks PASS, exit status 0
+```
+
+Do not go on until all three work. If one fails, read `examples/oblique_shock_ramp/log.*`.
+
+### 4. Ask for a simulation
+
+Start `claude` in the repository root, so that `CLAUDE.md` applies, and describe the problem. Give the geometry,
+the flow conditions, the quantities you want, and the accuracy or run time you need. For example:
+
+> Simulate Mach 3 air (p = 50 kPa, T = 250 K) over a 10° half-angle 2-D wedge, 0.1 m long. I want the shock
+> angle and the surface pressure, compared with oblique-shock theory, with a mesh study. Keep it under 30 minutes.
+
+For your own CAD, put the STEP or STL files in `cases/<name>/imported_cad/` and name that folder in the request.
+
+### 5. What happens next (agents: follow these steps in order)
+
+1. **Read** `CLAUDE.md`, then load the skill for each stage before starting that stage. If skills cannot be
+   loaded, read `skills/<name>/SKILL.md` directly.
+2. **Classify and set up** with `cfd-spec-setup`: choose the solver module, wall treatment and boundary conditions,
+   and create `cases/<name>/`. Load a specialist skill as well if the problem is hypersonic, reacting, rotating or
+   starts from CAD.
+3. **Mesh** with `cfd-mesh-quality`. Run `checkMesh` and **stop if it fails**; fix the mesh, not the check.
+4. **Solve** with `cfd-solve-stabilize`: run a short pilot, estimate the total time, tell the user, then run
+   `foamRun` from `Allrun`. Stop when the monitored quantities level off, not only when residuals fall.
+5. **Verify** with `cfd-post-arbitrary`: compare with theory or data, repeat on finer meshes, and check physical bounds.
+6. **Report** in `cases/<name>/results/`: `README.md`, `metrics.json` and figures, with a confidence label for each
+   number and a record of anything that failed.
+
+A finished case has this layout and can be rerun with `cases/<name>/Allrun`:
+
+```
+cases/<name>/
+├── Allrun, <name>.foam       rerun everything; open in ParaView
+├── 0/, constant/, system/    OpenFOAM inputs
+├── log.*                     one log per command
+└── results/                  README.md, metrics.json, figures
+```
+
+`cases/` is git-ignored. Move verified work to `examples/` or `case_studies/` to keep it in the repository.
+
+### Without Claude Code
+
+The skills are plain Markdown checklists: follow the same steps by hand. To rerun an existing case, use its
+`Allrun`, for example `case_studies/ramp15_m2p5_rans/Allrun`. The case studies take from 15 minutes to several
+hours; see [run times](case_studies/README.md#running-a-case).
+
 ## What is in the repository
 
 ```
 claudefoam/
 ├── CLAUDE.md                 workspace rules Claude Code follows (case isolation, checkMesh gate, logging)
-├── skills/                   7 Claude Code skills: the workflow, as checklists of engineering decisions
+├── skills/                   8 Claude Code skills: the workflow, as checklists of engineering decisions
 ├── examples/
 │   └── oblique_shock_ramp/   quick, fully verified example (+ study/: the accuracy/speed optimisation)
 ├── case_studies/             6 development cases with results, failures and confidence labels
@@ -58,7 +148,7 @@ claudefoam/
 └── .github/workflows/ci.yml  CI: unit tests + runs and verifies the example with OpenFOAM 13
 ```
 
-## The workflow
+## The skills
 
 Each skill is a checklist that Claude Code loads when a task matches it. The checklists are written so
 that an engineer can follow them by hand. See [`skills/README.md`](skills/README.md) for the diagram.
@@ -69,7 +159,7 @@ that an engineer can follow them by hand. See [`skills/README.md`](skills/README
 | Mesh | [`cfd-mesh-quality`](skills/cfd-mesh-quality/SKILL.md), [`cfd-cad-import`](skills/cfd-cad-import/SKILL.md) | `checkMesh` gate before any solve; mesh-independence study for every reported number |
 | Solve | [`cfd-solve-stabilize`](skills/cfd-solve-stabilize/SKILL.md) | staged first → second-order starts; Courant control; what to change when a run diverges or oscillates |
 | Verify & report | [`cfd-post-arbitrary`](skills/cfd-post-arbitrary/SKILL.md) | comparison with theory, hard physical bounds, confidence label per number, documented failed attempts |
-| Specialist | [`cfd-reacting-flow`](skills/cfd-reacting-flow/SKILL.md), [`cfd-rotating-machinery`](skills/cfd-rotating-machinery/SKILL.md) | combustion models and blowout diagnosis; MRF vs sliding mesh, turbomachinery metrics |
+| Specialist | [`cfd-hypersonic-aerothermo`](skills/cfd-hypersonic-aerothermo/SKILL.md), [`cfd-reacting-flow`](skills/cfd-reacting-flow/SKILL.md), [`cfd-rotating-machinery`](skills/cfd-rotating-machinery/SKILL.md) | gas model, cold-wall mesh and heat-flux convergence above about Mach 5; combustion models and blowout diagnosis; MRF vs sliding mesh, turbomachinery metrics |
 
 Many rules come from a case that went wrong first: for example, a Courant number that was stable on the
 coarse mesh but left 10 % pressure ripples on the fine one, and a y⁺ estimate that was off by 30×.
@@ -86,19 +176,13 @@ The [case studies](case_studies/README.md) record these.
 | [Propeller, MRF + sliding mesh](case_studies/propeller_mrf_sliding/results/README.md) | rotating machinery, CAD → snappyHexMesh | blade-element momentum theory | thrust within 3.3 % of BEMT; 16/16 checks |
 | [Cube in a channel](case_studies/cube_in_channel/) | 3-D bluff-body RANS | mass/momentum balance | workflow test |
 
-## Using the skills with Claude Code
-
-1. Install OpenFOAM 13 ([openfoam.org/download](https://openfoam.org/download/)) and Python 3 with NumPy and Matplotlib.
-2. Clone this repository and open Claude Code in it (the repository root is the workspace; `CLAUDE.md` applies).
-3. Copy the skills: `cp -r skills/cfd-* ~/.claude/skills/`.
-4. Describe a flow problem; simulations go in `cases/<name>/` (git-ignored) and verified ones can be promoted
-   to `examples/`.
-
 ## Limitations
 
 - The case studies are development tests on a laptop (6 cores), mostly 2-D; several have one mesh only and
   say so. Agreement with theory verifies the numerics, not the turbulence or combustion models; that needs
   measured data.
+- The hypersonic skill has been exercised on one sharp-cone case only (not included here). It agreed with laminar
+  theory within 2 % but missed its 15 % target against measured heating on 3 of 5 points; blunt bodies are untested.
 - The skills target OpenFOAM 13 (openfoam.org). Keywords and utilities differ in other versions and in the
   ESI (openfoam.com) line.
 

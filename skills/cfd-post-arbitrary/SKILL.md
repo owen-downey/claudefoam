@@ -8,7 +8,8 @@ description: Extract post-processing metrics (forces, Cl/Cd, pressure drop, Mach
 1. **Map Results to the User's Explicit Goals:**
    - **Aerodynamics / Hydrodynamics:** `Cd`, `Cl`, `Cm`, and surface `Cp` from `postProcessing/forceCoeffs*` or `forces*`.
    - **Internal Flows:** inlet/outlet mass- or area-averaged `p`, `U`, `T`, `Mach` using `foamPostProcess -func ...` for pressure drop, recovery, or choked mass flow.
-   - **Thermal / Wall Flows:** `wallHeatFlux`, `wallShearStress`, and `yPlus`.
+   - **Thermal / Wall Flows:** `wallHeatFlux`, `wallShearStress`, and `yPlus`. `wallHeatFlux` is **negative** when heat enters the wall.
+   - **Hypersonic heating:** compare with Fay-Riddell / reference-enthalpy theory and the measured NASA data tabulated in skill `cfd-hypersonic-aerothermo` (sections 7-9).
    - **Turbomachinery** (fan, compressor, turbine, engine components): mass-flux-averaged total pressure/temperature ratio on stated planes, isentropic efficiency (state the definition), mass flow, torque and shaft power from `forces` about the axis, and the check `P = torque * omega` vs `mdot * delta(h0)`; state the velocity frame and whether the run is frozen-rotor or time-averaged. Skill `cfd-rotating-machinery`.
    - **Propulsion / Reacting Flows** (nozzle, ramjet, combustor): thrust (exit momentum + pressure flux, cross-checked with wall-force integration), `Cf`, `c*`, `Isp`, mass capture, total pressure recovery, combustion efficiency, exit-plane averages of `T`, `Ma`, species; flame position. Definitions, checks (mass, elemental C/H/O/N balance, total enthalpy, `sum(Yi)=1`, adiabatic flame temperature, 1-D area-Mach) and limits: skill `cfd-reacting-flow`.
    - **Transient Flows:** time histories at probes/patches and time averages after the initial transient.

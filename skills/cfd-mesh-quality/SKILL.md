@@ -14,7 +14,8 @@ description: Generate and verify 2D or 3D meshes (blockMesh, snappyHexMesh, or i
    - Near walls where wall quantities matter, prefer grid lines close to wall-normal.
 
 2. **Enforce 2D vs. 3D Topology:**
-   - For 2D runs, verify there is strictly 1 cell across the spanwise axis and both spanwise patches are `type empty;` in `constant/polyMesh/boundary` and all `0/*` files.
+   - For 2D runs, verify there is strictly 1 cell across the spanwise axis and both spanwise patches are `type empty;` in `constant/polyMesh/boundary` and all `0/*` files. Axisymmetric 2D runs use a pair of `type wedge;` patches instead.
+   - Hypersonic heating: shock-aligned structured mesh and first cell set by the wall-cell Reynolds number, not `y+` alone (skill `cfd-hypersonic-aerothermo` section 4).
 
 3. **Run `checkMesh` and Verify:**
    - Execute `checkMesh | tee log.checkMesh`.
@@ -26,6 +27,8 @@ description: Generate and verify 2D or 3D meshes (blockMesh, snappyHexMesh, or i
 4. **Mesh-Independence Study (default for any reported number):**
    - Generate the mesh from a script with a refinement factor and run at least three levels, each in its own case directory.
    - Sweeps (angles, speeds): to save time, run three levels at the most demanding condition and the medium mesh elsewhere, and say which points have no mesh study.
+   - Compute the observed order. If it is not near the scheme's order, do not quote Richardson/GCI; a second limiter approaching from the other side gives a usable uncertainty.
+   - Never prefer a coarse mesh because it matches data better: that is usually cancelling errors.
    - Do not make cells finer than the deliverables need: the smallest cell limits the time step and convergence rate.
    - With wall functions, hold the first-cell height fixed and say that near-wall dependence on it is untested. Wall-resolved: keep `y+` about 1 or below on every level.
    - When copying a case, copy only the initial fields. Function-object output left in `0/` (e.g. `yPlus`, `Ma`) has the old mesh size and makes `decomposePar` fail.

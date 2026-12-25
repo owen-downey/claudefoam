@@ -10,7 +10,7 @@ Usage (rotor: propeller/fan/impeller with an MRF or sliding-mesh zone; axis alon
       --wake-cyl "-0.25 0.9 0.28 3"
   -> cellZone + faceZone <zone-name> (mode inside, allowFreeStandingZoneFaces false), zone .eMesh features,
      refinement inside the zone, a refined wake cylinder, domain centred on the axis, blockage from pi R^2.
-     Verified on cases/propeller_mrf_sliding (3-blade propeller): Mesh OK, 623k cells, zone 347,696 cells (hand-patched dict: 621k / 346,551).
+     Verified on case_studies/propeller_mrf_sliding (3-blade propeller): Mesh OK, 623k cells, zone 347,696 cells (hand-patched dict: 621k / 346,551).
 Usage (internal flow; STL = closed fluid-domain boundary):
   make_snappy_case.py --case ... --mode internal --inside-point "x y z" --dx 0.002
 

@@ -10,7 +10,7 @@ description: Run OpenFOAM 13 simulations via foamRun (serial or MPI parallel), m
    - For small meshes, run `foamRun > log.foamRun`.
    - Run anything likely to exceed a few minutes in the background. Shortly after launch, confirm every case is actually iterating.
    - Set `numberOfSubdomains` from the same variable that sets `mpirun -np`. Allrun: `foamDictionary -entry numberOfSubdomains -set $NP system/decomposeParDict`. A dict for 6 with `-np 4` aborts.
-   - **Stopping a run:** `pkill -x foamRun; pkill -x mpirun`. **Never** `pkill -f "foamRun -parallel"`: `-f` matches the invoking shell's own command line and kills it.
+   - **Stopping a run:** stop only the run you mean to. List candidates with `pgrep -ax 'mpirun|foamRun'`, confirm the case with `readlink /proc/<pid>/cwd`, then `kill <pid>` (the `mpirun` PID for a parallel run; it takes its ranks down). `pkill -x foamRun` also kills every other case that is running, and `pkill -f "foamRun -parallel"` matches the invoking shell's own command line and kills it.
    - **OF13 log time lines carry a unit:** `Time = 165s` (steady and transient). Match them with `^Time = <t>s$`; a pattern like `^Time = 165$` never matches.
    - **Waiting on output:** a "wait until `processorN/<time>/T` exists" loop is fooled by files left from the previous run. Compare the file's mtime with the launch time, or wait on a fresh `log.foamRun` line.
    - Check the first ~50 iterations of every new stage for: the selected models in the log header, the expected stoichiometric ratios/heat of combustion for reacting runs, and `max(T)`/`max(p)` of the start state.
@@ -20,7 +20,7 @@ description: Run OpenFOAM 13 simulations via foamRun (serial or MPI parallel), m
      - Before a batch, run a pilot on the **production (medium) mesh** long enough to show ripples, wall temperature trend and iteration rate. A coarse-only pilot can miss problems and force the whole batch to be rerun.
      - Run the full checks on the first finished case before launching the rest. Estimate total run time and tell the user.
      - Stop each stage when monitored quantities level off, not only at a fixed iteration count.
-     - Consider starting finer meshes and nearby conditions from a converged solution with `mapFields`/`mapFieldsPar` instead of from uniform flow (not yet tested in this workspace; keep `Allrun` reproducible).
+     - Consider starting finer meshes and nearby conditions from a converged solution with `mapFields <case> -consistent -sourceTime latestTime` instead of from uniform flow (worked for a medium-to-fine LTS restart; delete the mapped `0/rho`, `0/phi`, `0/rDeltaT` first; keep `Allrun` reproducible).
      - Symmetric geometry at zero incidence: a half domain with a symmetry plane halves the cells. Say that symmetry was assumed, not checked.
 
 2. **Make `Allrun` Rerunnable:**
@@ -36,8 +36,9 @@ description: Run OpenFOAM 13 simulations via foamRun (serial or MPI parallel), m
    - Check `log.foamRun` for residual trends, continuity errors, Courant number (`Co`), and bounding warnings (`bounding k`, `bounding omega`, `bounding T`).
    - Verify target quantities (`Cl`/`Cd`, mass flow, pressure drop, wall shear, heat flux) level off rather than relying on initial residuals.
    - Report residuals that plateau instead of calling the run fully converged.
+   - Run any automatic stop script once by hand before relying on it: one failed silently (a missing numpy function) and the stage would have run to its limit.
    - With a resolved wall, wall temperature settles far more slowly than forces. Record its history and require it to level off.
-   - **Check for surface oscillations on every mesh level.** With `shockFluid` + LTS, a Courant number that is smooth on a coarse mesh can sustain pressure ripples on finer ones (seen: about 10% at `maxCo 0.2`, wall-resolved). They also shift wall temperature while forces still look correct. Add a final stage at `maxCo 0.1`; this removed them, and did better than extra time-step smoothing.
+   - **Check for surface oscillations on every mesh level.** With `shockFluid` + LTS, a Courant number that is smooth on a coarse mesh can sustain pressure ripples on finer ones (seen: about 10% at `maxCo 0.2`, wall-resolved). They also shift wall temperature while forces still look correct. Add a final stage at `maxCo 0.1`; this removed them, and did better than extra time-step smoothing. **It does not always work:** on a Mach 10.6 cone ripples stayed at 10-19 % at `maxCo` 0.05-0.1; `nOuterCorrectors 2` plus `vanAlbada` instead of `vanLeer` removed them (0.1 %).
    - Re-running a case setup script resets staged settings (`startFrom`, schemes, `maxCo`); re-check them before a test restart.
    - **Under LTS (`localEuler`), `runTime.deltaT()` is the controlDict `deltaT`, normally 1.** Any model that uses `mesh.time().deltaT()` therefore sees 1 s: `infinitelyFastChemistry` (its `C`), relaxation-type models, `table` BCs and `fvModels` whose "time" is the iteration count. Read the source of any such model before trusting its coefficients under LTS.
    - **OF13 has no `fieldMinMax` function object.** For min/max histories use `volFieldValue` with `cellZone all; operation max;` (and a `min` copy).
@@ -54,4 +55,5 @@ description: Run OpenFOAM 13 simulations via foamRun (serial or MPI parallel), m
    - **Reacting-flow instability:** raise the ODE solver accuracy/lower `initialChemicalTimeStep`; lower `maxCo`/`alphaTemp`; start species/energy convection first order; ramp inlet fuel flow or restart from a cold-flow solution; check mechanism thermo temperature range.
      - A pressure jump of ~T_kernel/T right after ignition means the stored `rho` disagrees with a `setFields`-edited T: delete `rho` and restart.
      - An ODE solve that crawls on one-step mechanisms: switch `seulex` → `EulerImplicit` (`cTauChem 1`). Details: `cfd-reacting-flow` sections 2 and 3.
+   - **Hypersonic start-up, carbuncle and heat-flux convergence:** skill `cfd-hypersonic-aerothermo` section 5. Also check the log for `out of temperature range`: `janaf` clamps T silently.
    - Do not hide instability with field limiters without saying so.

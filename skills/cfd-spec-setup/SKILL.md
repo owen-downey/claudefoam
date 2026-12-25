@@ -1,16 +1,17 @@
 ---
 name: cfd-spec-setup
-description: Classify an arbitrary CFD problem (2D/3D, incompressible/compressible/supersonic, laminar/turbulent, steady/transient, thermal/multiphase) and build a complete OpenFOAM 13 case directory. Use at the start of any CFD simulation request.
+description: Classify an arbitrary CFD problem (2D/3D, incompressible/compressible/supersonic/hypersonic, laminar/turbulent, steady/transient, thermal/multiphase) and build a complete OpenFOAM 13 case directory. Use at the start of any CFD simulation request.
 ---
 
 # Arbitrary CFD Regime & OpenFOAM 13 Case Setup
 
 1. **Classify the Physics from the User Prompt:**
-   - **Dimensionality:** `2D` (1 cell thick in `z`, front/back patches set to `empty`) or `3D` (all physical boundaries).
+   - **Dimensionality:** `2D` (1 cell thick in `z`, front/back patches set to `empty`), `2D axisymmetric` (1 cell thick, `wedge` patches) or `3D` (all physical boundaries).
    - **Compressibility & Speed:**
      - Low-speed (`Ma < 0.3`, constant density) -> `foamRun -solver incompressibleFluid` (kinematic pressure `p` in `m^2/s^2`).
      - Compressible subsonic / mildly transonic / thermal -> `foamRun -solver fluid` (thermodynamic pressure `p` in `Pa`, plus `0/T` and `constant/physicalProperties`).
      - Supersonic or strong shocks -> `foamRun -solver shockFluid` (Kurganov fluxes). For a steady answer use `localEuler` (LTS) time stepping.
+     - **Hypersonic (`Ma` > ~5) or any high-Mach wall-heating request** -> still `shockFluid`, but load skill `cfd-hypersonic-aerothermo` first: constant-cp gas, `janaf` sets starting at 200 K, wall functions and adiabatic walls all give wrong heating there.
      - Multiphase / free-surface -> `foamRun -solver multiphaseEuler` or `incompressibleVoF`.
      - **Reacting / combustion / multiple gas species** (flames, combustors, ramjet/scramjet, rocket chamber + nozzle) -> `foamRun -solver multicomponentFluid` (non-premixed or finite-rate) or `XiFluid` (premixed). **`fluid` and `shockFluid` are single-gas only: never use them when species or chemistry matter.** Load skill `cfd-reacting-flow` for the full setup (mechanism, combustion model, staged startup, propulsion metrics) and state the shock-capturing limitation it describes.
      - **Rotating geometry** (fan, compressor, turbine, propeller, impeller, turbojet/turbofan components) -> skill `cfd-rotating-machinery`: MRF (steady frozen rotor) or sliding mesh with non-conformal couples (transient); `shockFluid` cannot rotate (no MRF); no mixing-plane in OpenFOAM 13. Turbojet/turbofan with chemistry is run component-by-component (compressor `fluid`, combustor `multicomponentFluid`), never as one full-engine case.
